@@ -661,6 +661,11 @@ const totals = await work.aggregate({
   filter: { and: [{ field: 'flowOriginId', operator: 'equals', values: [flow.flowOriginId] }] },
   aggregations: [{
     name: 'byBuyer', // the results key: letters, digits and _, unique in the request
+    // ALWAYS set dataType on a group with sum/average/min/max: the group has ONE
+    // value type for all its fields, else taken from the first value read. A
+    // count over $.work.id read first makes every sum warn "does not support
+    // value type of 'Guid'" and return nothing.
+    dataType: 'decimal',
     groupBy: [{ sourcePath: '$.data.buyer', targetPath: 'buyer' }],
     fields: [
       { dataPaths: ['$.data.qty'], operations: ['sum'], targetPath: 'totalQty' },
