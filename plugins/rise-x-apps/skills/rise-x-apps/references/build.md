@@ -617,7 +617,8 @@ const page = await work.search({
 // For "who completed this step", read row.stepEvents — each entry's stepName,
 // status, modifiedBy and modifiedDate — not a data field: assignees can edit
 // work data, but not the step history. Never fall back to a raw
-// getShellApiV4('work') search to get these.
+// getShellApiV4('work') search to get these; on an older SDK, upgrade
+// @rise-x/apps-sdk to >= 0.22.0.
 
 // Assets: prefer typeOriginId / the AssetType object over the type name.
 // (A type known at authoring time is a dependency — deps.<alias>.assets.…;
@@ -655,7 +656,11 @@ const assetPage = await assets.search({
 // the server over every row the user may read. Never page through search rows
 // to sum them client-side. It reads NO rows — run it beside the list search
 // with the same filter (same mandatory flowOriginId pin; the bound
-// deps.<alias>.work.aggregate / .assets.aggregate add it). In components use
+// deps.<alias>.work.aggregate / .assets.aggregate add it). It applies the same
+// default status exclusion as work.search (Open/Closed only unless the filter
+// names `status`), so totals match the list. There is no `properties` list:
+// the server reads the paths the definition uses, so the dashboard reportData
+// habit of declaring them does not carry over. In components use
 // useWorkAggregations / useAssetAggregations.
 const totals = await work.aggregate({
   filter: { and: [{ field: 'flowOriginId', operator: 'equals', values: [flow.flowOriginId] }] },
@@ -674,8 +679,9 @@ const totals = await work.aggregate({
   }],
 });
 // totals.aggregations.byBuyer → [{ buyer: 'Acme', totalQty: 24473.3, orders: 12 }, …]
-// Paths are ABSOLUTE: $.data.<field> plus $.work.* (work) or $.asset.* (asset);
-// a relative path or any other root 400s. Evaluation problems come back as
+// SOURCE paths (sourcePath, dataPaths, conditions) are ABSOLUTE: $.data.<field>
+// plus $.work.* (work) or $.asset.* (asset); a relative path or any other root
+// 400s. targetPath is a plain result key ('buyer'), not a path. Evaluation problems come back as
 // strings in totals.warnings next to partial figures — never a thrown error —
 // so surface them. An empty aggregations list rejects with INVALID_ARG. The
 // SDK README's "Aggregations" section has formulas, calculations, conditions
