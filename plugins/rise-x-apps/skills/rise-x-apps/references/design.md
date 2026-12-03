@@ -39,7 +39,10 @@ Understand the problem before proposing anything:
    confirmation before drilling down.
 2. **Then targeted questions about the gaps** — only what the user hasn't
    already covered: screens and navigation, data in and out, roles and
-   permissions, empty/loading/error states, volumes, mobile vs desktop.
+   permissions, empty/loading/error states, volumes, mobile vs desktop. When
+   a screen will show pay, health data, personal identifiers, or a secret,
+   also ask whether to hide those values from Ask Diana
+   (`references/build.md` §What Diana reads on the page).
    A few questions at a time, conversational — never a questionnaire dump.
 
 Capture the personas and their journeys as you go — they become the app's
@@ -273,6 +276,13 @@ Design rules (apply to the mock exactly as they apply to the app):
   Before 0.11.0 the rail does not render one: on 0.9.0 `AppRail` exists but goes
   to a horizontal scrolling strip at narrow widths, so the bottom bar has to be
   built by hand.
+- **Mark what Diana must not read, in the mock.** Put `data-diana-private`
+  on the values the user chose to hide from Diana, and only on those,
+  `aria-selected` on the selected row, and value labels on charts, so the
+  implementation copies them. At the narrow widths the docked Ask Diana
+  panel leaves (down to 320 px), keep every fact on screen: stack or wrap a
+  block rather than hide it (`references/build.md` §What Diana reads on the
+  page).
 - **No user/account UI anywhere in the app** — no avatar, no user name, no
   ecosystem label, no sign-out. The host top bar owns identity, in both the
   old and the new host.
