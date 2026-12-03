@@ -529,8 +529,8 @@ import { useFlows, useWorkRows, useSubmitWork, queryKeys } from '@rise-x/apps-sd
 | Connector | Domain | Key methods |
 | --- | --- | --- |
 | `flows` | flow discovery (read-only) | `list` (**work flows only**), `get`, `findTask`/`findTaskIn`, `getConfig`, `getLayout`, `flattenLayoutFields` |
-| `work` | work items (read + write) | `start`, `get`, `getData`, `patchData`, `submit`, `delete`, `list`/`iterate`, `search`, `listRelated`, `getAudit`, `getMyAccess` |
-| `assets` | typed records ("entities"/"things") | `types` (**asset-type flows**), `get`, `search`, `quickSearch`, `list`/`iterate`, `listRelated`, `create`, `startEdit`, `clone`, `delete` |
+| `work` | work items (read + write) | `start`, `get`, `getData`, `patchData`, `submit`, `delete`, `list`/`iterate`, `search`, `aggregate` (SDK >= 0.22.0), `listRelated`, `getAudit`, `getMyAccess` |
+| `assets` | typed records ("entities"/"things") | `types` (**asset-type flows**), `get`, `search`, `aggregate` (SDK >= 0.22.0), `quickSearch`, `list`/`iterate`, `listRelated`, `create`, `startEdit`, `clone`, `delete` |
 | `agents` | configurable AI (config CRUD + streamed runs + server-persisted chats) | `list`, `get`, `create`, `update`, `delete`, `run`, `createChat`, `listChats`, `getChat`, `renameChat`, `deleteChat`, `getChatMessages` |
 | `attachments` | work-attachment blobs (SDK >= 0.12) | `getBlob`, `upload`, `delete` |
 | `offline` | connectivity, the offline queue, and downloads (SDK >= 0.12) | see `references/offline.md` |
@@ -611,6 +611,14 @@ const page = await work.search({
 // row.created / row.lastModified are ISO strings, but DATE VALUES INSIDE
 // row.data arrive as {date, ticks, offset} objects — use the .date property,
 // never new Date(row.data.x) directly.
+// Opt-in row fields (SDK >= 0.22.0): assignedRoles, acl, stepEvents,
+// attachments and relationships are on a row ONLY when `fields` names them, or
+// a sub-path such as 'stepEvents.modifiedBy'; otherwise they stay undefined.
+// For "who completed this step", read row.stepEvents — each entry's stepName,
+// status, modifiedBy and modifiedDate — not a data field: assignees can edit
+// work data, but not the step history. Never fall back to a raw
+// getShellApiV4('work') search to get these; on an older SDK, upgrade
+// @rise-x/apps-sdk to >= 0.22.0.
 
 // Assets: prefer typeOriginId / the AssetType object over the type name.
 // (A type known at authoring time is a dependency — deps.<alias>.assets.…;
@@ -628,8 +636,6 @@ const assetPage = await assets.search({
     // Asset status values: Open/Closed/Deleted ONLY. Work's Completed/Ok do not
     // exist here, and filtering by them matches nothing.
     { field: 'status', operator: 'equals', values: ['Open'] },
-    // startsWith, NOT contains: substring matching on work/asset strings is
-    // rejected with a 400 (see the operator restrictions below).
     { field: 'displayName', operator: 'startsWith', values: ['acme'] },
   ] },
   // Projection: a `data.*` path must EXIST in the pinned flow's data schema or
@@ -642,6 +648,42 @@ const assetPage = await assets.search({
 // row.code / row.entityType / row.status / row.created / row.data — same page
 // envelope as work.search. `id` and `status` come back on every row even when
 // `fields` omits them; other scalars drop out once `fields` is set.
+
+// Totals, counts and group-bys over everything a filter matches belong on
+// work.aggregate / assets.aggregate (SDK >= 0.22.0): one request, computed on
+// the server over every row the user may read. Never page through search rows
+// to sum them client-side. It reads NO rows — run it beside the list search
+// with the same filter (same mandatory flowOriginId pin; the bound
+// deps.<alias>.work.aggregate / .assets.aggregate add it). It applies the same
+// default status exclusion as work.search (Open/Closed only unless the filter
+// names `status`), so totals match the list. There is no `properties` list:
+// the server reads the paths the definition uses, so the dashboard reportData
+// habit of declaring them does not carry over. In components use
+// useWorkAggregations / useAssetAggregations.
+const totals = await work.aggregate({
+  filter: { and: [{ field: 'flowOriginId', operator: 'equals', values: [flow.flowOriginId] }] },
+  aggregations: [{
+    name: 'byBuyer', // the results key: letters, digits and _, unique in the request
+    // ALWAYS set dataType on a group with sum/average/min/max: the group has ONE
+    // value type for all its fields, else taken from the first value read. A
+    // count over $.work.id read first makes every sum warn "does not support
+    // value type of 'Guid'" and return nothing.
+    dataType: 'decimal',
+    groupBy: [{ sourcePath: '$.data.buyer', targetPath: 'buyer' }],
+    fields: [
+      { dataPaths: ['$.data.qty'], operations: ['sum'], targetPath: 'totalQty' },
+      { dataPaths: ['$.work.id'], operations: ['count'], targetPath: 'orders' },
+    ],
+  }],
+});
+// totals.aggregations.byBuyer → [{ buyer: 'Acme', totalQty: 24473.3, orders: 12 }, …]
+// SOURCE paths (sourcePath, dataPaths, conditions) are ABSOLUTE: $.data.<field>
+// plus $.work.* (work) or $.asset.* (asset); a relative path or any other root
+// 400s. targetPath is a plain result key ('buyer'), not a path. Evaluation problems come back as
+// strings in totals.warnings next to partial figures — never a thrown error —
+// so surface them. An empty aggregations list rejects with INVALID_ARG. The
+// SDK README's "Aggregations" section has formulas, calculations, conditions
+// and the full path list.
 
 // Fuzzy type-ahead across display fields is the one thing search can't do —
 // that is assets.quickSearch (the v3 endpoint), and only for that.
@@ -703,7 +745,7 @@ A 200 alone doesn't prove the step moved: read the work again and compare its `a
 
 **`flows.list()` lists WORK flows only; asset-type flows come from `assets.types()`.** The two listings are **disjoint** — neither is a superset, and neither enumerates "all flows", so don't treat either as exhaustive. Only `flows.get()`/`findTask()` resolve a flow of either kind by id. This bites when sourcing the mandatory `flowOriginId` search pin: a work origin id in `assets.search` (or an asset origin id in `work.search`) is a valid guid of the wrong flow family, so it matches nothing and returns an **empty page with no error**. Work pin → `flows.list()`; asset pin → `assets.types()` (`type.flow.flowOriginId`).
 
-**Search grammar limits** — identical for `work.search` and `assets.search`, since one server-side service backs both. The grammar's whole vocabulary is `equals`, `notEquals`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `greaterThan`, `greaterThanOrEqual`, `lessThan`, `lessThanOrEqual`, `between`, `exists`, `notExists` — anything else 400s, so don't reach for SQL-ish spellings (`like`, `gt`, `>=`). **What a given field accepts is narrower than that, and knowing the list is not enough.** On work and asset search: **strings take `equals`/`notEquals`/`in`/`notIn`/`startsWith` only, and `contains`/`endsWith` are rejected with a 400** (unanchored regex is non-indexable, so they are allowed only on flow and company search); numbers and dates take equality and membership plus the four range operators and `between`; guid and array fields take equality and membership only; booleans take `equals`/`notEquals`. `data.*` string paths are cut back the same way as work/asset strings, on every resource. `exists`/`notExists` work on any field and take no `values`; `between` takes exactly two. **`pageSize` defaults to 25 and the server caps it at 100** — a larger value is clamped silently, so "fetch them all in one page" truncates with no error; page through `hasMore` instead. `hasMore` is always populated, an exact count is not: pass `includeTotalCount: true` to get `page.totalCount` when the UI shows "25 of 340", and leave it off otherwise — it runs a separate count facet over the whole match set on every request.
+**Search grammar limits** — identical for `work.search` and `assets.search`, since one server-side service backs both. The grammar's whole vocabulary is `equals`, `notEquals`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `greaterThan`, `greaterThanOrEqual`, `lessThan`, `lessThanOrEqual`, `between`, `exists`, `notExists` — anything else 400s, so don't reach for SQL-ish spellings (`like`, `gt`, `>=`). **What a given field accepts is narrower than that, and knowing the list is not enough.** On work and asset search: strings take `equals`/`notEquals`/`in`/`notIn`/`startsWith`, plus `contains`/`endsWith` on API 3.81.0 and later (earlier versions reject them with a 400); numbers and dates take equality and membership plus the four range operators and `between`; guid and array fields take equality and membership only; booleans take `equals`/`notEquals`. `exists`/`notExists` work on any field and take no `values`; `between` takes exactly two. **`pageSize` defaults to 25 and the server caps it at 100** — a larger value is clamped silently, so "fetch them all in one page" truncates with no error; page through `hasMore` instead. `hasMore` is always populated, an exact count is not: pass `includeTotalCount: true` to get `page.totalCount` when the UI shows "25 of 340", and leave it off otherwise — it runs a separate count facet over the whole match set on every request.
 
 **Filter tree shape.** A node is either a leaf (`field` + `operator` + `values`) or a group (`and` **or** `or`) — never both, and never both group keys on the same node. `{ field: 'status', …, and: [...] }` and `{ and: [...], or: [...] }` are each rejected with a message naming the problem; wrap the leaf in its own group, or nest one group inside the other. Group nesting is capped at **5 levels** — a sixth returns `Filter group nesting exceeds maximum depth of 5`. Hand-written filters never approach that; it bites filter-builder UIs that let a user add nested condition groups without bounding the depth. All three arrive as a `ConnectorError` with `code: 'HTTP_ERROR'` — the server rejects the request rather than silently dropping conditions.
 
@@ -731,7 +773,7 @@ Rules:
 - **Never mount a `QueryClientProvider` with a client of your own** — that shadows the per-app client the shell mounts and breaks shell-managed caching. The SDK hooks need no provider at all: they pass the resolved client explicitly (host client when federated, per-bundle fallback standalone).
 - **If the app calls react-query directly, wrap it in `<AppQueryProvider>`** (SDK >= 0.7.0, from `@rise-x/apps-sdk/query`; the scaffold's `App.tsx` already does). Plain APIs — `useQuery(flowQueries.list(args))`, `useQueryClient()`, devtools — read the client from context, and standalone dev has no provider, so they throw *"No QueryClient set"* the moment you leave the SDK hooks. `AppQueryProvider` publishes the *resolved* client, so it re-publishes the host's client when federated and the fallback when standalone.
 - **The `@tanstack/react-query` share — `{ singleton: true, requiredVersion: '^5.0.0' }`, WITHOUT `import: false`** — belongs to the preset on a preset-built app, and to the app's own `shared` block on a webpack one. The missing `import: false` is deliberate: the bundled fallback keeps the app working on a host that doesn't share it. Don't shadow or remove it either way, or shell-managed caching breaks.
-- Read hooks: `useFlows/useFlow/useFlowConfig/useFlowLayout/useFlowTask`, `useWork/useWorkData/useWorkRows/useWorkSearch/useRelatedWork/useWorkAudit`, `useAssetTypes/useAsset/useAssetSearch/useAssetQuickSearch/useAssetRows/useRelatedAssets`, `useAgents/useAgent/useAgentChats/useAgentChat/useAgentChatMessages`. All accept trailing `SdkQueryOptions` (`enabled`, `staleTime`, …); errors are `ConnectorError`.
+- Read hooks: `useFlows/useFlow/useFlowConfig/useFlowLayout/useFlowTask`, `useWork/useWorkData/useWorkRows/useWorkSearch/useWorkAggregations/useRelatedWork/useWorkAudit`, `useAssetTypes/useAsset/useAssetSearch/useAssetAggregations/useAssetQuickSearch/useAssetRows/useRelatedAssets`, `useAgents/useAgent/useAgentChats/useAgentChat/useAgentChatMessages`. All accept trailing `SdkQueryOptions` (`enabled`, `staleTime`, …); errors are `ConnectorError`.
 - Mutations with built-in invalidation: `useStartWork`, `usePatchWorkData`, `useSubmitWork`, `useDeleteWork`, `useCreateAsset`, `useStartEditAsset`, `useCloneAsset`, `useDeleteAsset`, `useCreateAgent`, `useUpdateAgent`, `useDeleteAgent`, `useRenameAgentChat`, `useDeleteAgentChat`. If you write via a raw connector instead, call `invalidateAppSdkQueries(useAppQueryClient())` after.
 - Keys are environment-scoped (`['rise-apps-sdk', envId, …]`) — ecosystem switches refetch automatically; `queryKeys` is exported for targeted invalidation. Advanced react-query features (select/suspense/prefetch) go through the factories: `useQuery(flowQueries.list(args))`.
 - SSE streams (`agents.run`, chat `send`) and the async iterators stay on the connectors — don't wrap them in queries.
@@ -774,6 +816,69 @@ section is the source of truth for that threshold and for `moreLabel`, which
 localises the label. On earlier SDKs `AppRail` does not render one — on 0.9.0
 it exists but goes to a horizontal scrolling strip at narrow widths — so the
 bar is yours to build.
+
+### What Diana reads on the page
+
+When a user asks Diana from the panel beside the app, the host reads the
+app's page at that moment and sends it to her as text, with record IDs from
+the markup, the path inside the app, and the breadcrumb. She gets no pixels,
+so a `canvas`, a map, a colour, or a CSS class tells her nothing. The host
+does the reading, so rules 1 to 6 hold on every SDK version. A fact about
+the screen reaches Diana as visible text, or, from SDK 0.23.0, as the view
+state the app passes (rule 7). From SDK 0.23.0 the details and examples are
+in `node_modules/@rise-x/apps-sdk/DIANA.md`.
+
+Apply these seven rules while you build each screen, not after it:
+
+1. **Keep private values out of the page text only when the user says so.**
+   When a screen shows pay or bank details, health data, a personal
+   identifier, or a secret, ask the user with your other design questions
+   whether to keep those values out of the page text sent to Diana. Say
+   what that means: the marker is not an access control, and Diana can
+   still read the record through her tools with the user's permissions. On
+   a yes, put `data-diana-private` on each named value only, with its label
+   outside, never on a name, role, or other column; keep the values out of
+   breadcrumb labels and the path too, since the marker doesn't cover them.
+   - The attribute counts whatever its value: `data-diana-private={false}`
+     still hides the block. Pass `undefined` to turn it off.
+   - A dialog, sheet, or popover renders outside the app's element, so put
+     the marker inside its content, not on the button that opens it.
+2. **Mark the selected row with ARIA.** Set `aria-selected` on the open row.
+   In a `DataTable`, which passes no row attributes, put
+   `aria-current={isOpen || undefined}` on one cell's content.
+3. **Label chart values.** Put `LabelList` in each `Bar`, give the chart a
+   `title`, and leave out the Y axis when the bars carry their values. Show
+   a status in words, for example with a `StatusBadge`, never by colour
+   alone.
+4. **Keep record GUIDs in attributes.** Put the ID on the row
+   (`data-work-id={item.id}`) or in its link `href`.
+5. **Keep every fact rendered at a narrow width.** When a layout hides or
+   collapses a block at a narrow width, wrap, stack, or scroll it instead:
+   the docked panel can leave the app 320 px, and the host skips hidden
+   text. Check each screen locally with the app frame set to 320 px wide,
+   and with the panel docked once the app is deployed.
+6. **Keep a graphic's name to one line.** An `aria-label`, `<title>`, or
+   `alt` says what the graphic is and its headline fact, never the data.
+7. **Pass the facts the page can't show as text.** When a screen holds a
+   fact with no text, such as a `canvas` chart's values, the markers on a
+   map, or the total of a list that loads in pages, call
+   `useDianaViewState` from `@rise-x/apps-sdk` (0.23.0 or later) in that
+   page or view component, never at the app root. The hook doesn't replace
+   rules 2 to 6: a status still shows in words, and anything the page can
+   show as text still does.
+   - Pass a function when the state costs work to build:
+     `useDianaViewState(() => ({ chart: { title, unit, values } }))`. The
+     hook keeps the latest function from each render, and the host calls it
+     when the user sends a message, so the values are never stale.
+   - Keep all calls together under 2,000 characters of JSON: Diana reads
+     only that much. Check the size with `JSON.stringify(state).length`;
+     nothing warns at 2,000. The host skips a call that would take the total
+     over 8,000, with a console warning.
+   - Leave out values the user asked to keep private: `data-diana-private`
+     doesn't cover the view state.
+   - On an app below SDK 0.23.0, show the fact as visible text instead.
+     Rule 7 doesn't count as failed there unless the user agrees to the SDK
+     upgrade (`references/upgrade.md`).
 
 ### Lifecycle hooks (`src/lifecycle.ts`)
 
@@ -1004,7 +1109,9 @@ Whether you scaffolded a new app or modified an existing one, the user can't see
    `design/<app>.v<n>.html` next to the running app and compare screen by
    screen — layout, spacing, states, dark mode, and the mobile frame if the
    UX level has one. Fix drift in the app (or get the user's OK for the
-   deviation) before going further.
+   deviation) before going further. On every screen, also check the seven rules
+   in §What Diana reads on the page, with the app frame set to 320 px wide
+   for rule 5.
 3. **Run a code review.** Run the `code-review` skill (or your runtime's
    equivalent) with its fix option (`--fix`) over the new app code and apply
    the fixes it confirms. If no code-review skill is available, say so instead

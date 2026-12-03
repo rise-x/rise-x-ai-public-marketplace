@@ -72,9 +72,9 @@ filter={"and": [
 - To count every non-deleted work, add `status in ["Open", "Closed", "Completed", "Ok"]` on the AND-spine. Add `"Deleted"` to include deleted works.
 - The Work default matches only the string form of `status`. Older works that store `status` as a number stay hidden until the filter has a `status` leaf. A caller `equals` / `in` on `status` matches both forms.
 
-## Recipe: match a word inside a Work or Asset value
+## Recipe: match a word inside a value
 
-`search_works` and `search_assets` reject `contains` and `endsWith`, and there is no wildcard: `equals` with `"*fire*"` matches the literal string. For a prefix, use `startsWith`. For a word anywhere in the value, project the field with `fields` and `enforce_fields=True`, page through, and match on your side.
+There is no wildcard: `equals` with `"*fire*"` matches the literal string. For a word anywhere in a string value, use `contains`; it works on every search tool, `data.*` strings included. It is unanchored, so it can't use an index: prefer `startsWith` when a prefix will do, and `endsWith` for a suffix.
 
 ## Operators
 
