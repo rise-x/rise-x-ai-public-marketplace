@@ -284,7 +284,9 @@ Design rules (apply to the mock exactly as they apply to the app):
   implementation copies them. At the narrow widths the docked Ask Diana
   panel leaves (down to 320 px), keep every fact on screen: stack or wrap a
   block rather than hide it (`references/build.md` §What Diana reads on the
-  page).
+  page). Note on each screen any fact with no text, such as a `canvas`
+  chart's values or a map's markers, so the implementation passes it with
+  `useDianaViewState` (rule 7 there).
 - **No user/account UI anywhere in the app** — no avatar, no user name, no
   ecosystem label, no sign-out. The host top bar owns identity, in both the
   old and the new host.

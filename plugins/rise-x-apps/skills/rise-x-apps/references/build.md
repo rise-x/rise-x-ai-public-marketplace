@@ -861,13 +861,24 @@ Apply these seven rules while you build each screen, not after it:
    `alt` says what the graphic is and its headline fact, never the data.
 7. **Pass the facts the page can't show as text.** When a screen holds a
    fact with no text, such as a `canvas` chart's values, the markers on a
-   map, a status shown only by colour, or the total of a list that loads in
-   pages, call `useDianaViewState` from `@rise-x/apps-sdk` (0.23.0 or later)
-   in that page or view component, never at the app root. Pass a function
-   when the state costs work to build:
-   `useDianaViewState(() => ({ chart: { title, unit, values } }))`. Keep
-   all calls together under 2,000 characters of JSON, and leave out values
-   the user asked to keep private: `data-diana-private` doesn't cover them.
+   map, or the total of a list that loads in pages, call
+   `useDianaViewState` from `@rise-x/apps-sdk` (0.23.0 or later) in that
+   page or view component, never at the app root. The hook doesn't replace
+   rules 2 to 6: a status still shows in words, and anything the page can
+   show as text still does.
+   - Pass a function when the state costs work to build:
+     `useDianaViewState(() => ({ chart: { title, unit, values } }))`. The
+     hook keeps the latest function from each render, and the host calls it
+     when the user sends a message, so the values are never stale.
+   - Keep all calls together under 2,000 characters of JSON: Diana reads
+     only that much. Check the size with `JSON.stringify(state).length`;
+     nothing warns at 2,000. The host skips a call that would take the total
+     over 8,000, with a console warning.
+   - Leave out values the user asked to keep private: `data-diana-private`
+     doesn't cover the view state.
+   - On an app below SDK 0.23.0, show the fact as visible text instead.
+     Rule 7 doesn't count as failed there unless the user agrees to the SDK
+     upgrade (`references/upgrade.md`).
 
 ### Lifecycle hooks (`src/lifecycle.ts`)
 
