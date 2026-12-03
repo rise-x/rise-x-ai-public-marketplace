@@ -41,7 +41,8 @@ Understand the problem before proposing anything:
    already covered: screens and navigation, data in and out, roles and
    permissions, empty/loading/error states, volumes, mobile vs desktop. When
    a screen will show pay, health data, personal identifiers, or a secret,
-   also ask whether to hide those values from Ask Diana
+   also ask whether to keep those values out of the page text sent to Ask
+   Diana. That is not an access control: her tools can still read the record
    (`references/build.md` §What Diana reads on the page).
    A few questions at a time, conversational — never a questionnaire dump.
 
@@ -277,7 +278,8 @@ Design rules (apply to the mock exactly as they apply to the app):
   to a horizontal scrolling strip at narrow widths, so the bottom bar has to be
   built by hand.
 - **Mark what Diana must not read, in the mock.** Put `data-diana-private`
-  on the values the user chose to hide from Diana, and only on those,
+  on the values the user chose to keep out of Diana's page text, and only on
+  those,
   `aria-selected` on the selected row, and value labels on charts, so the
   implementation copies them. At the narrow widths the docked Ask Diana
   panel leaves (down to 320 px), keep every fact on screen: stack or wrap a
