@@ -820,84 +820,36 @@ bar is yours to build.
 ### What Diana reads on the page
 
 When a user asks Diana from the panel beside the app, the host reads the
-app's page at that moment and sends it to her as text: what the user sees, top
-to bottom, up to 24,000 characters, plus record IDs from the markup and the
-path inside the app. Diana gets no pixels, so a `canvas`, a map, a colour, or
-a CSS class tells her nothing. The host does the reading, so these rules hold
-on every SDK version. From SDK 0.23.0 the full page is
-`node_modules/@rise-x/apps-sdk/DIANA.md`.
-
-A fact about the screen reaches Diana only when the page shows it as visible
-text, apart from record IDs and the path. That is a stopgap, not the target pattern: an SDK
-call that sends the screen's state with each message is planned.
+app's page at that moment and sends it to her as text, with record IDs from
+the markup, the path inside the app, and the breadcrumb. She gets no pixels,
+so a `canvas`, a map, a colour, or a CSS class tells her nothing. The host
+does the reading, so these rules hold on every SDK version. A fact about the
+screen reaches Diana only as visible text; that is a stopgap until a planned
+SDK call sends the screen's state. From SDK 0.23.0 the details and examples
+are in `node_modules/@rise-x/apps-sdk/DIANA.md`.
 
 Apply these six rules while you build each screen, not after it:
 
-1. **Hide private data from Diana only when the user says so.** Apply this
-   when a screen shows any of these as text or as a field value: pay or bank
-   details, health or medical information, a personal identifier (a tax
-   number, a passport or licence number, a date of birth, a home address), or
-   a secret such as an API key or a token. Which values are private is the
-   user's call, as the app's developer or product owner. Ask whether to hide
-   those values from Diana, with your other design questions, unless the
-   user already said. On a yes, put `data-diana-private` on each value the
-   user named, on the smallest element that holds it, and keep its label
-   outside, so Diana can still say where the value is. Never mark a name, a
-   role, a site, or a column the user didn't name: Diana then can't tell
-   which record is open. On a no, add no marker. The host sends nothing from
-   a marked element or from anything inside it. The marker hides the value
-   from Diana only: the user still sees it.
-
-   ```tsx
-   <div className="text-ui font-medium">Salary</div>
-   <div data-diana-private>Band 6, AUD 148,000 a year</div>
-   ```
-
-   - The host already skips password fields and fields whose `autocomplete`
-     holds `password`, `cc-`, or `one-time-code`. A card number field with no
-     `autocomplete="cc-number"` is read.
-   - The attribute counts whatever its value: in React,
-     `data-diana-private={false}` still hides the block. To turn it off, pass
-     `undefined`.
-   - A dialog, sheet, or popover renders outside the app's element, so a
-     marker around the button that opens it doesn't cover it. Put the marker
-     inside the dialog's content.
-2. **A selected row says so with ARIA.** Set `aria-selected` on the selected
-   or open row, and the host writes `(selected)` after it. A highlight class
-   alone says nothing to Diana. `DataTable` passes no attributes to its rows,
-   so there put `aria-current={isOpen || undefined}` on the content of one
-   cell.
-
-   ```tsx
-   <TableRow aria-selected={item.id === openId}>…</TableRow>
-   ```
-3. **Chart values are labels on the chart.** Diana reads a chart's visible
-   text only. Put `LabelList` inside each `Bar`, give the chart a `title`
-   (`<BarChart title="Work orders by month">`), and leave out the Y axis when
-   the bars carry their values: its tick numbers land between the names and
-   the values in the text. Show a status in words, for example with a
-   `StatusBadge`, never by colour alone.
-4. **Record IDs sit in attributes.** Put the work item or asset GUID on its
-   row (`data-work-id={item.id}`) or in the row's link `href`. Diana opens the
-   record from that ID without a search. A work code such as `PRC-2026-0184`
-   reaches her as text only.
-5. **A narrow layout keeps every fact rendered.** Apply this when you write
-   a layout that hides, collapses, or folds a block at a narrow width. The
-   user can dock the Ask Diana panel beside the app: in a window at least
-   768 px wide it takes 420 px by default, and the user can drag it wider
-   until the app has 320 px left. `AppFrame` is a CSS container, so the
-   app's layout changes when the panel docks. The host skips hidden text,
-   so a block that gets `display: none` or moves into a closed menu,
-   popover, or collapsed section is gone at the moment the user asks about
-   it. Wrap, stack, shrink, or scroll the block instead. Check each screen
-   with the panel docked at 420 px and with the app at 320 px.
-6. **A graphic's name is one line.** Apply this when you set an
-   `aria-label` or `<title>` on an `<svg>`, an `alt` on an image, or an
-   `aria-label` on a `role="img"` element. Say what the graphic is and its
-   headline fact (`Work orders by month, highest in February`), never the
-   data: a screen reader reads the whole name aloud, and the host sends an
-   `<svg>` name followed by every visible label in it, so the data arrives
-   twice. Put the data in visible labels or a table.
+1. **Hide private data only when the user says so.** When a screen shows pay
+   or bank details, health data, a personal identifier, or a secret, ask the
+   user with your other design questions whether to hide those values from
+   Diana. On a yes, put `data-diana-private` on each named value only, with
+   its label outside, never on a name, role, or other column; keep the
+   values out of breadcrumb labels and the path too, since the marker
+   doesn't cover them.
+2. **Mark the selected row with ARIA.** Set `aria-selected` on the open row.
+   In a `DataTable`, which passes no row attributes, put
+   `aria-current={isOpen || undefined}` on one cell's content.
+3. **Label chart values.** Put `LabelList` in each `Bar`, give the chart a
+   `title`, and leave out the Y axis when the bars carry their values.
+4. **Keep record GUIDs in attributes.** Put the ID on the row
+   (`data-work-id={item.id}`) or in its link `href`.
+5. **Keep every fact rendered at a narrow width.** When a layout hides or
+   collapses a block at a narrow width, wrap, stack, or scroll it instead:
+   the docked panel can leave the app 320 px, and the host skips hidden
+   text. Check each screen with the panel docked.
+6. **Keep a graphic's name to one line.** An `aria-label`, `<title>`, or
+   `alt` says what the graphic is and its headline fact, never the data.
 
 ### Lifecycle hooks (`src/lifecycle.ts`)
 
