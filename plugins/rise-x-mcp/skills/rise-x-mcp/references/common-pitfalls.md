@@ -45,8 +45,9 @@ per-field calls one at a time.
 
 ### 21. Submitting an asset
 
-`create_asset` and `edit_asset` return the real `stepName`, `eventName`, `steps`, and
-`invitation`. Pass them to `submit_work` verbatim.
+`create_asset` and `edit_asset` return the real `actionSetName`, `eventName`, `steps`, and
+`invitation`. Pass them to `submit_work` verbatim, `actionSetName` as `action_set_name`. The
+`stepName` they also return is the step, not the action set, and is not what the submit needs.
 
 - Never guess `"Submit"`: it is a display label, not an event name. If `eventName` is missing
   from the response, call `get_work(workId)` to read the actions.

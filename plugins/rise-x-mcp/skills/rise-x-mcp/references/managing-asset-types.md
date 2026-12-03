@@ -93,7 +93,7 @@ publish_flow("abc-123")
 # liveFlowId, flowOriginId = <the live row's id and flowOriginId>
 
 # Now create a customer instance:
-# response = create_asset(flowOriginId)     -> workId, and the RESOLVED stepName /
+# response = create_asset(flowOriginId)     -> workId, and the RESOLVED actionSetName /
 #                                              eventName / invitation — use those verbatim
 # sectionName = get_flow_steps(liveFlowId)[0]["taskDisplayName"]
 #   update_work_data_bulk resolves the task's displayName as well as its internal
@@ -103,7 +103,8 @@ publish_flow("abc-123")
 #                                            # shows the asset by it
 #     "$.customerDetails.companyName": "Acme Corp",
 # }, section_name=sectionName)
-# submit_work(workId, event_name=response["eventName"], step_name=response["stepName"],
+# submit_work(workId, event_name=response["eventName"],
+#             action_set_name=response["actionSetName"],
 #             invitation=response.get("invitation"))
 #   never guess "Submit" — it is a display label (pitfall #21). Pass the returned
 #   invitation verbatim; dropping it can leave the asset in Draft (Common Mistakes #6
