@@ -817,6 +817,49 @@ localises the label. On earlier SDKs `AppRail` does not render one — on 0.9.0
 it exists but goes to a horizontal scrolling strip at narrow widths — so the
 bar is yours to build.
 
+### What Diana reads on the page
+
+When a user asks Diana from the panel beside the app, the host reads the
+app's page at that moment and sends it to her as text, with record IDs from
+the markup, the path inside the app, and the breadcrumb. She gets no pixels,
+so a `canvas`, a map, a colour, or a CSS class tells her nothing. The host
+does the reading, so these rules hold on every SDK version. A fact about the
+screen reaches Diana only as visible text; that is a stopgap until a planned
+SDK call sends the screen's state. From SDK 0.23.0 the details and examples
+are in `node_modules/@rise-x/apps-sdk/DIANA.md`.
+
+Apply these six rules while you build each screen, not after it:
+
+1. **Keep private values out of the page text only when the user says so.**
+   When a screen shows pay or bank details, health data, a personal
+   identifier, or a secret, ask the user with your other design questions
+   whether to keep those values out of the page text sent to Diana. Say
+   what that means: the marker is not an access control, and Diana can
+   still read the record through her tools with the user's permissions. On
+   a yes, put `data-diana-private` on each named value only, with its label
+   outside, never on a name, role, or other column; keep the values out of
+   breadcrumb labels and the path too, since the marker doesn't cover them.
+   - The attribute counts whatever its value: `data-diana-private={false}`
+     still hides the block. Pass `undefined` to turn it off.
+   - A dialog, sheet, or popover renders outside the app's element, so put
+     the marker inside its content, not on the button that opens it.
+2. **Mark the selected row with ARIA.** Set `aria-selected` on the open row.
+   In a `DataTable`, which passes no row attributes, put
+   `aria-current={isOpen || undefined}` on one cell's content.
+3. **Label chart values.** Put `LabelList` in each `Bar`, give the chart a
+   `title`, and leave out the Y axis when the bars carry their values. Show
+   a status in words, for example with a `StatusBadge`, never by colour
+   alone.
+4. **Keep record GUIDs in attributes.** Put the ID on the row
+   (`data-work-id={item.id}`) or in its link `href`.
+5. **Keep every fact rendered at a narrow width.** When a layout hides or
+   collapses a block at a narrow width, wrap, stack, or scroll it instead:
+   the docked panel can leave the app 320 px, and the host skips hidden
+   text. Check each screen locally with the app frame set to 320 px wide,
+   and with the panel docked once the app is deployed.
+6. **Keep a graphic's name to one line.** An `aria-label`, `<title>`, or
+   `alt` says what the graphic is and its headline fact, never the data.
+
 ### Lifecycle hooks (`src/lifecycle.ts`)
 
 Export any subset. The shell invokes them best-effort: errors are logged, **10s timeout per hook**, missing hooks skip silently — except `onOfflineDownload` (SDK >= 0.12), which is user-initiated, may run minutes, and where throwing **fails the download** (see `references/offline.md`). They run inside the shell page, so all the SDK accessors work from inside them.
@@ -1046,7 +1089,9 @@ Whether you scaffolded a new app or modified an existing one, the user can't see
    `design/<app>.v<n>.html` next to the running app and compare screen by
    screen — layout, spacing, states, dark mode, and the mobile frame if the
    UX level has one. Fix drift in the app (or get the user's OK for the
-   deviation) before going further.
+   deviation) before going further. On every screen, also check the six rules
+   in §What Diana reads on the page, with the app frame set to 320 px wide
+   for rule 5.
 3. **Run a code review.** Run the `code-review` skill (or your runtime's
    equivalent) with its fix option (`--fix`) over the new app code and apply
    the fixes it confirms. If no code-review skill is available, say so instead
