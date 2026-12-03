@@ -208,6 +208,7 @@ fix. Read it before the first write of a session, and go there the moment a
 call fails or a change doesn't show up in the UI. A trap that one tool's
 description states is not repeated there.
 
-**Irreversible:** `replace_section_components` permanently deletes every
-component you omit, so send the full keep-set; `delete_integration` is a
-physical delete with no undo.
+**Irreversible:** `replace_section_components` and
+`replace_dashboard_section_components` permanently delete every component you
+omit, so send the full keep-set; `delete_integration` is a physical delete with
+no undo.

@@ -56,7 +56,7 @@ The `update_flow_properties` description lists the keys. It does not say:
 - The offline write flag `isOfflineModeEnabled` lives in `featureFlags`. `featureFlags` is an object `{name: bool}`, and a sent object replaces the stored one: read it back first and send it complete.
 - `allowedStartSources` is set on the **target** flow. See `actions-and-statuses.md` § Start Cross Ecosystem Work.
 
-**Naming convention:** `add_step` and `rename_step` derive camelCase internal names from display names. `"Quality Review"` becomes step name `qualityReview`; its task `"Review Task"` becomes `qualityReview/reviewTask`. `rename_step` recomputes both internal names.
+**Naming convention:** `add_step` and `rename_step` derive camelCase internal names from display names. `"Quality Review"` becomes step name `qualityReview`; its task `"Review Task"` becomes `qualityReview/reviewTask`. `rename_step` recomputes both internal names, so a `ByStepName` route or anything else keyed on the old step or task name stops matching. Rename before you wire routes, or re-point them after the rename.
 
 ## Flow Features (`flowFeatures`)
 

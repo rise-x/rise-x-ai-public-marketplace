@@ -25,7 +25,7 @@
 ```json
 {
   "ecosystem": "workspace-name",
-  "deployment": {"name": "test", "displayName": "Test", "apiUrl": "https://api.test.auxos.io"}
+  "deployment": {"name": "test", "displayName": "Test", "apiUrl": "https://api.example.com"}
 }
 ```
 

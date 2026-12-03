@@ -4,8 +4,8 @@ Traps that take more than one tool call, or a tool plus platform behaviour, to e
 that one tool's description already states lives in that description; a trap that belongs to
 one area lives in that area's reference file. The symptom index at the end points to both.
 
-Entries keep their original numbers because other references cite them; the gaps are retired
-entries.
+Entries keep their original numbers because other references cite them; the gaps are entries
+that were retired or moved to the area reference file that owns them.
 
 ### 7. ID confusion
 
@@ -14,7 +14,7 @@ silently or with a misleading error.
 
 - `flowOriginId` is stable across every version of a flow or asset type. It goes to
   `list_work`, `list_assets`, `create_asset`, `get_flow_data_schema`, and every search pin. Get
-  it from `list_flows` or `search_flows`.
+  it from `search_flows`, the publish result, or `list_asset_types` for an asset type.
 - The published flow `id` changes on every publish. It goes to `create_work`,
   `get_flow_config`, `get_flow_steps`, `get_asset_type_properties`, and `create_flow_draft`.
   Re-read it from the `publish_flow` envelope after each publish.

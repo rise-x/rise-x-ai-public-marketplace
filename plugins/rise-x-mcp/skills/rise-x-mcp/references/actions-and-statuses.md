@@ -72,7 +72,7 @@ The `manage_activity` description covers the `condition` argument. Rules it does
 - Combine conditions with `&&` / `||`.
 - To match a picker/asset selection, compare its `displayName` (the selected label).
 - If a token path does not resolve (wrong path, unset field), it collapses to an empty string and the expression is false — so a mistyped path silently **skips** the activity rather than erroring. Verify the path against `get_flow_data_schema` (drop the leading `data.`).
-- Execution order within an action follows the `executeWhen` phase, then array position; there is no priority field.
+- Execution order within an action follows the `executeWhen` phase, then array position; there is no priority field. When a `continueOnError: false` activity must gate the others, put it **first**, so nothing irreversible (a `SendEmail`, for example) runs when it fails.
 
 ```
 # Run the activity only when the selected delivery terminal is "ESEASA":
@@ -92,6 +92,7 @@ condition = "'{$.orderRequest.selectDeliveryTerminal.displayName}' == 'ESEASA'"
 - **`operations[].excludeProperties`:** properties to leave untouched, for partial updates.
 - **`operations[].updateType`:** `"Set"` (default) replaces; `"Merge"` updates a subset.
 - **`lookup[].assetType`:** an optional asset type hint.
+- **Lookups run as the triggering user**, gated on that user's access to the asset. A missing or inaccessible asset fails loudly and aborts the source submission (with `continueOnError: true`, it logs and continues).
 
 **Consent — the target flow's allow-list (default-deny).** A cross-ecosystem start only succeeds if the **target flow** has allow-listed the source. This is a flow-to-flow (system) relationship — there is no per-user permission check. Set it on the target flow's `allowedStartSources` property with `update_flow_properties` (from the target ecosystem, on a target-flow draft):
 

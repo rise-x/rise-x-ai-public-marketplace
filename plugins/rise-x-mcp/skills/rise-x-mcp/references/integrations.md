@@ -30,12 +30,15 @@ a sibling integration in the same ecosystem, or ask the user.
 ### Secrets
 
 - Secret parameters (`isSecret: true`) are AES-encrypted with a **per-integration** key, the
-  Key Vault secret `DS-{integrationId}`. `delete_integration` drops that key.
+  Key Vault secret `DS-{integrationId}`. `delete_integration` drops that key, so recreating a
+  deleted integration means collecting its secrets from the user again.
 - Secrets are write-only. There is no decrypt tool and no sample tool. To rotate a secret,
   send the new plaintext `value` with `isSecret: true`. When the user asks for a secret's
   value, say whether it is set; never offer to show it.
 - Round-tripping the same integration (`get_integration` then `update_integration`) is safe:
   the stored ciphertext is detected by shape and left alone.
+- Never send `value: null` to keep a secret. An update replaces the whole parameter list, so a
+  null `value` clears the stored secret.
 - **Never copy a ciphertext `value` into another integration.** Integration B's key cannot
   decrypt A's blob, the MCP layer leaves it alone because it looks like ciphertext, and the
   token exchange fails at run time with **401**. Seed a new integration with plaintext secrets.
@@ -113,6 +116,9 @@ Loop `validate_integration` (or `validate_integration_endpoint`) and the user un
 - A `GET` is safe to test freely. For `POST`, `PUT`, `PATCH`, or `DELETE`, confirm with the user
   that the target system is safe to call; a test `POST /orders` on a production `baseUri`
   creates a real order.
+- A `401` or `5xx` is broken configuration even when the activity uses
+  `error_handling="Ignore"`. `Ignore` only lets the surrounding step continue; never call an
+  integration working because of it.
 - `test_integration_endpoint_in_flow` needs a real `work_id`. Get one from `list_work`, or
   create one with `create_work`, which creates real state.
 
