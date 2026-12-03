@@ -823,12 +823,12 @@ When a user asks Diana from the panel beside the app, the host reads the
 app's page at that moment and sends it to her as text, with record IDs from
 the markup, the path inside the app, and the breadcrumb. She gets no pixels,
 so a `canvas`, a map, a colour, or a CSS class tells her nothing. The host
-does the reading, so these rules hold on every SDK version. A fact about the
-screen reaches Diana only as visible text; that is a stopgap until a planned
-SDK call sends the screen's state. From SDK 0.23.0 the details and examples
-are in `node_modules/@rise-x/apps-sdk/DIANA.md`.
+does the reading, so rules 1 to 6 hold on every SDK version. A fact about
+the screen reaches Diana as visible text, or, from SDK 0.23.0, as the view
+state the app passes (rule 7). From SDK 0.23.0 the details and examples are
+in `node_modules/@rise-x/apps-sdk/DIANA.md`.
 
-Apply these six rules while you build each screen, not after it:
+Apply these seven rules while you build each screen, not after it:
 
 1. **Keep private values out of the page text only when the user says so.**
    When a screen shows pay or bank details, health data, a personal
@@ -859,6 +859,15 @@ Apply these six rules while you build each screen, not after it:
    and with the panel docked once the app is deployed.
 6. **Keep a graphic's name to one line.** An `aria-label`, `<title>`, or
    `alt` says what the graphic is and its headline fact, never the data.
+7. **Pass the facts the page can't show as text.** When a screen holds a
+   fact with no text, such as a `canvas` chart's values, the markers on a
+   map, a status shown only by colour, or the total of a list that loads in
+   pages, call `useDianaViewState` from `@rise-x/apps-sdk` (0.23.0 or later)
+   in that page or view component, never at the app root. Pass a function
+   when the state costs work to build:
+   `useDianaViewState(() => ({ chart: { title, unit, values } }))`. Keep
+   all calls together under 2,000 characters of JSON, and leave out values
+   the user asked to keep private: `data-diana-private` doesn't cover them.
 
 ### Lifecycle hooks (`src/lifecycle.ts`)
 
@@ -1089,7 +1098,7 @@ Whether you scaffolded a new app or modified an existing one, the user can't see
    `design/<app>.v<n>.html` next to the running app and compare screen by
    screen — layout, spacing, states, dark mode, and the mobile frame if the
    UX level has one. Fix drift in the app (or get the user's OK for the
-   deviation) before going further. On every screen, also check the six rules
+   deviation) before going further. On every screen, also check the seven rules
    in §What Diana reads on the page, with the app frame set to 320 px wide
    for rule 5.
 3. **Run a code review.** Run the `code-review` skill (or your runtime's
