@@ -44,7 +44,9 @@ a sibling integration in the same ecosystem, or ask the user.
   token exchange fails at run time with **401**. Seed a new integration with plaintext secrets.
 - **A plaintext secret of 64 or more hex characters is not encrypted.** The MCP layer reads
   that shape as ciphertext and skips the promotion, so a hex API key or SHA-256-style token is
-  stored as plaintext, and this API has no way to store it encrypted.
+  stored as plaintext, and this API has no way to store it encrypted. Tell the user before
+  saving that it will be stored and returned in plaintext, save it only on their OK, and
+  never echo it back.
 - Literal credentials typed into `authentication.clientId` / `authentication.secret`, or a
   token written straight into `headers`, are stored in plaintext and come back on every read.
   Put credentials in secret parameters and reference them as `{$.name}`.
@@ -140,12 +142,15 @@ repair:
 1. Run `validate_integration` on each integration under `imported[]`. Missing
    `tokenUrl` / `clientId` / `secret` show as errors. Also read the envelope's `warnings[]` for
    `postman.auth.*` codes (`tokenUrlMissing`, `credentialMissing`, `apiKeyReview`).
-2. Repair: set a missing `tokenUrl`, `scope`, or `grantType` (copy from a sibling integration
-   when one exists); collect blank secrets from the user in one message and save them as
-   plaintext with `isSecret: true`; clear an endpoint-level `authentication.type: None`
+2. Repair: set a missing `tokenUrl`, `scope`, `grantType`, or `scheme` (copy from a sibling
+   integration when one exists); collect blank secrets from the user in one message and save
+   them as plaintext with `isSecret: true`; clear an endpoint-level `authentication.type: None`
    override that should inherit the integration's auth.
 3. Dry-run one auth-bearing `GET`. `authMode: ClientCredentials` with `statusCode: 200` proves
    the token exchange; a `401` with `authMode: None` means the token was never attached.
+   `authMode` shows the configured type, not whether the header went out: a `401` whose
+   `requestHeaders` has no `Authorization` key usually means `scheme` is missing, not a
+   token-exchange or Key Vault fault.
 
 Never report an import as successful on endpoint count alone.
 
