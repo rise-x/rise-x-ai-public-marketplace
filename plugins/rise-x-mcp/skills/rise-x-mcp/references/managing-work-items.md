@@ -113,10 +113,7 @@ stored value really is empty, and a list must read back with the requested numbe
 
 ### `submit_work(id, event_name, action_set_name, invitation=None)`
 
-- `action_set_name` is the action set that holds the event, not the step: a work on step `Step_1` submits through `ActionSet_1`. Take it from `actionSetName` in the `create_work` / `create_asset` / `edit_asset` / `submit_work` response, or from `actions[].stepName` in `get_work`. Read it, never build it: its form varies (`ActionSet_1`, `review/check/Actionset`). The parameter was called `step_name` before; passing that name now fails validation.
-- Passing the work's current step name still works when exactly one action set offers `event_name`: the tool submits through that action set and warns `step_name_resolved`. Any other unknown name fails with `invalid_action_set_name`, lists the action sets to use, and submits nothing.
-- A `not_advanced` warning means the API accepted the submit but the work's step and state did not change, so the action may not have run. Check `get_work(id)` `actions[].stepName` and `canExecute`. An event that loops back to the same step also gets this warning.
-- A `no_verification` warning means the tool could not read the work first, so it checked neither the name nor the advance. Confirm with `get_work`.
+- `action_set_name` is the action set that holds the event, not the step: a work on step `Step_1` submits through `ActionSet_1`. Take it from `actionSetName` in the `create_work` / `create_asset` / `edit_asset` / `submit_work` response, or from `actions[].stepName` in `get_work`. Read it, never build it: its form varies (`ActionSet_1`, `review/check/Actionset`).
 
 Leave `invitation` as `None` unless you are deliberately supplying recipients, or passing the invitation a previous call returned. A non-null invitation stops the server deriving recipients from the flow config.
 

@@ -51,8 +51,8 @@ per-field calls one at a time.
 
 - Never guess `"Submit"`: it is a display label, not an event name. If `eventName` is missing
   from the response, call `get_work(workId)` to read the actions.
-- Some asset flows need a second submit (`ActionSet_1`) to reach Complete. Check the returned
-  `steps` list.
+- Some asset flows need a second submit to reach Complete. Check the returned `steps` list, and
+  pass the `actionSetName` the first `submit_work` returned as the second's `action_set_name`.
 
 ### 39. Works keep the flow version they were created on
 
