@@ -167,7 +167,7 @@ With `update_flow_flags="AddAll"` (the default), `create_flow` already creates o
 6. get_flow_steps(flow_id)   # capture layoutIds for each task
 ```
 
-Display names derive camelCase internal names: `"Quality Review"` becomes `qualityReview`. `ByStepName` routing uses these names. A column's `valuePaths` use the component's `dataPath`, which has no step segment (`$.<fieldName>`); read it from `get_layout`.
+Display names derive camelCase internal names: `"Quality Review"` becomes `qualityReview`. `ByStepName` routing uses these names. A column's `valuePaths` use the component's `dataPath`: a field `add_components` created gets `$.<fieldName>`, with no step segment. Read the actual `dataPath` from `get_layout`.
 
 **ID Mapping Table — Which ID to use for each tool:**
 

@@ -255,13 +255,13 @@ Grid columns control what fields appear in the work grid (table) and kanban view
 
 In practice, the main column work is **hiding secondary columns** (rich text, notes, attachments) and **reordering** the important ones — not creating new ones.
 
-**`valuePaths` format:** JSON paths starting with `$` that match the form field's `dataPath`. The path follows the pattern `$.{stepCamelCase}.{fieldCamelCase}`. For example, a field "Vessel Name" in step "Inspection Details" has path `$.inspectionDetails.vesselName`.
+**`valuePaths` format:** JSON paths starting with `$` that match the form field's `dataPath`. A field that `add_components` created gets `$.<fieldName>` with no step segment: "Vessel Name" has `$.vesselName`. Read the actual `dataPath` from `get_layout`, because one set by hand can be anything.
 
 ```
 manage_columns(draft_flow_id, "add", column={
   "displayName": "Vessel Name",
   "key": "vesselName",
-  "valuePaths": ["$.inspectionDetails.vesselName"],
+  "valuePaths": ["$.vesselName"],
   "defaultOn": true,
   "colPosition": 2
 })
