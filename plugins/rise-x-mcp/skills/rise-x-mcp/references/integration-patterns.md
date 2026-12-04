@@ -47,6 +47,7 @@ authentication:
   clientId: "{$.basicUser}"
   secret: "{$.basicPassword}"
   target: ""
+  scheme: "Basic"                      # without a scheme no Authorization header is sent
 parameters:
   - {name: "basicUser",     value: "<svc-account-username>", description: "Service-account username", isSecret: true}
   - {name: "basicPassword", value: "<svc-account-password>", description: "Service-account password", isSecret: true}
@@ -115,6 +116,7 @@ authentication:
   secret: "{$.apiSecret}"
   target: ""
   grantType: "api_access_token"
+  scheme: "Bearer"                     # the Authorization prefix the vendor expects
   parameters:
     audience: "https://api.vendor-y.example.com"
 parameters:
@@ -203,6 +205,7 @@ authentication:
   clientId: "{$.readerClientId}"
   secret: "{$.readerSecret}"
   target: ""
+  scheme: "Bearer"
 endpoints:
   - id: "00000000-0000-0000-0000-000000000030"
     name: "List items"
@@ -219,6 +222,7 @@ endpoints:
       clientId: "{$.adminClientId}"
       secret: "{$.adminSecret}"
       target: ""
+      scheme: "Bearer"                 # an endpoint override needs its own scheme
 parameters:
   - {name: "readerClientId", value: "<plaintext>", description: "Read-scope client id",      isSecret: true}
   - {name: "readerSecret",   value: "<plaintext>", description: "Read-scope client secret",  isSecret: true}

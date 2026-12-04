@@ -44,7 +44,7 @@ a sibling integration in the same ecosystem, or ask the user.
   token exchange fails at run time with **401**. Seed a new integration with plaintext secrets.
 - **A plaintext secret of 64 or more hex characters is not encrypted.** The MCP layer reads
   that shape as ciphertext and skips the promotion, so a hex API key or SHA-256-style token is
-  stored as plaintext. Set `decryptedValue` to the plaintext yourself to force encryption.
+  stored as plaintext, and this API has no way to store it encrypted.
 - Literal credentials typed into `authentication.clientId` / `authentication.secret`, or a
   token written straight into `headers`, are stored in plaintext and come back on every read.
   Put credentials in secret parameters and reference them as `{$.name}`.
@@ -68,11 +68,15 @@ Follow this sequence for every `update_integration`, `update_integration_endpoin
 | Vendor setup | `authentication.type` | Required fields |
 |---|---|---|
 | Open API, or a static key or long-lived token sent in a header | `None` | none; put `Authorization: Bearer {$.token}` or `X-API-Key: {$.apiKey}` in `headers` with a secret parameter |
-| Username and password | `Basic` | `clientId`, `secret` (the server base64-encodes `clientId:secret`) |
-| OAuth2 client credentials | `OAuth2` or `ClientCredentials` (same server path) | `tokenUrl`, `clientId`, `secret`; `grantType` defaults to `client_credentials`; `scope` is vendor-specific |
-| Token exchange through `tokenUrl` | `Bearer` | `tokenUrl`, `clientId`, `secret` |
-| API-key-style token exchange | `ApiKey` | `tokenUrl`, `clientId`, `secret`; `grantType` defaults to `api_access_token` |
+| Username and password | `Basic` | `clientId`, `secret`, `scheme: "Basic"` (the server base64-encodes `clientId:secret`) |
+| OAuth2 client credentials | `OAuth2` or `ClientCredentials` (same server path) | `tokenUrl`, `clientId`, `secret`, `scheme` (usually `Bearer`); `grantType` defaults to `client_credentials`; `scope` is vendor-specific |
+| Token exchange through `tokenUrl` | `Bearer` | `tokenUrl`, `clientId`, `secret`, `scheme` (usually `Bearer`) |
+| API-key-style token exchange | `ApiKey` | `tokenUrl`, `clientId`, `secret`, `scheme`; `grantType` defaults to `api_access_token` |
 | Inbound signed callbacks | `WebHook` (or `Sha1` / `Sha2`) | `secret` |
+
+`scheme` is the `Authorization` header prefix. `Basic`, `OAuth2`, `ClientCredentials`,
+`Bearer`, and `ApiKey` need it: with no `scheme` the run sends no `Authorization` header, and
+saving does not check it. An endpoint-level `authentication` override needs its own `scheme`.
 
 "API key" covers two different setups: a static header (`None`) and a token exchange
 (`ApiKey`). Confirm which one the vendor uses. A preconfigured bearer token is also `None` plus

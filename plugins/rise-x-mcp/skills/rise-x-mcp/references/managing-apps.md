@@ -73,7 +73,8 @@ zip; never remove it.
   had recorded.
 - **Older servers.** A server without the dependency-manifest release returns no
   `dependencies` from `get_app` and no `dependencyCount` or `dependencyEnvironment` from
-  `deploy_app`. Read that as not supported here, not as the app declaring none. A server with
-  the release always returns `dependencyCount`.
+  `deploy_app`. Read that as not supported here, not as the app declaring none. Only once you
+  know the server has the release does a missing `dependencyCount` mean the app has no stored
+  manifest.
 - **Declaring an agent does not make it callable from here.** No MCP tool runs an agent; the
   declaration records it for the ecosystem and the app's own code calls it.

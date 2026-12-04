@@ -15,10 +15,9 @@
      sessions and server restarts. A server running on a single API key keeps it in memory
      only, and a restart loses it. Call `get_active_ecosystem()` at the start either way.
    - Switching takes effect for every later tool call at once.
-   - A client can pin the ecosystem for a single request with the `Ecosystem` HTTP header. The
-     pin overrides the stored selection for that request only.
-   - The backend receives it as the `Environment` HTTP header; only the MCP-facing name is
-     "ecosystem".
+   - A client can pin the ecosystem for a single request with the `Environment` HTTP header.
+     The pin overrides the stored selection for that request only. `Ecosystem` is a deprecated
+     alias; when both are sent, `Environment` wins.
 
 `get_active_ecosystem()` returns:
 

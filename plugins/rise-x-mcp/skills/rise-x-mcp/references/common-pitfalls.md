@@ -41,7 +41,8 @@ envelope still lists the old layout id. After publishing, confirm the change wit
 This is usually transient: retry the same call once. The exception is concurrent work-data
 writes: the API answers parallel `update_work_data` calls on one work item this way, so
 retrying the same fan-out reproduces it. Send one `update_work_data_bulk` instead, or run the
-per-field calls one at a time.
+per-field calls one at a time. The same holds for component edits: send several
+`update_component` changes as one `batch_update_components`.
 
 ### 21. Submitting an asset
 
