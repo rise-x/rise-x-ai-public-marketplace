@@ -114,6 +114,7 @@ stored value really is empty, and a list must read back with the requested numbe
 ### `submit_work(id, event_name, action_set_name, invitation=None)`
 
 - `action_set_name` is the action set that holds the event, not the step: a work on step `Step_1` submits through `ActionSet_1`. Take it from `actionSetName` in the `create_work` / `create_asset` / `edit_asset` / `submit_work` response, or from `actions[].stepName` in `get_work`. Read it, never build it: its form varies (`ActionSet_1`, `review/check/Actionset`).
+- If the tool's schema still shows `step_name` instead, the server predates this parameter: pass the same action set name as `step_name`, read from `actions[].stepName` in `get_work` (that server returns no `actionSetName`).
 
 Leave `invitation` as `None` unless you are deliberately supplying recipients, or passing the invitation a previous call returned. A non-null invitation stops the server deriving recipients from the flow config.
 
