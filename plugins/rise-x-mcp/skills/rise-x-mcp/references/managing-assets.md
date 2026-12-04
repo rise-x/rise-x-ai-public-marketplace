@@ -32,7 +32,7 @@ Each row gives `displayName`, `flowOriginId`, `id` (the `assetId`), and `entityT
 ```
 Step 1: Initiate
   response = create_asset(flow_origin_id)
-  # Returns workId plus the resolved stepName, eventName and, when the step
+  # Returns workId plus the resolved actionSetName, eventName and, when the step
   # routes to a party, invitation. Use them verbatim in Step 3.
 
 Step 2: Set every field value in ONE call
@@ -53,7 +53,7 @@ Step 2: Set every field value in ONE call
   # (pitfall #67), so get the paths from get_asset_type_properties first.
 
 Step 3: Finalize
-  submit_work(id=workId, event_name=eventName, step_name=stepName,
+  submit_work(id=workId, event_name=eventName, action_set_name=actionSetName,
               invitation=invitation)   # omit invitation only when none was returned
   # Without the returned invitation the submit may leave the asset in Draft.
   # If Step 1 returned no eventName, its nextSteps says so: call get_work(workId)
@@ -62,7 +62,7 @@ Step 3: Finalize
 
 ### Editing an Existing Asset
 
-Same pattern, but Step 1 uses `edit_asset(asset_id=entityId)`. Then `update_work_data_bulk` with the returned `workId`, and `submit_work` with the returned `stepName`, `eventName`, and `invitation`.
+Same pattern, but Step 1 uses `edit_asset(asset_id=entityId)`. Then `update_work_data_bulk` with the returned `workId`, and `submit_work` with the returned `actionSetName` (as `action_set_name`), `eventName`, and `invitation`.
 
 ## Writing Asset Data
 
@@ -112,7 +112,7 @@ steps = get_flow_steps("def-456")  # use assetId (the flow's id), NOT flowOrigin
 
 # 4. Create the asset
 r = create_asset("abc-123")
-# Returns: {workId: "work-789", stepName: ..., eventName: ..., invitation: ...}
+# Returns: {workId: "work-789", actionSetName: ..., eventName: ..., invitation: ...}
 
 # 5. Set every field value in one request — ALWAYS include $.displayName
 update_work_data_bulk(
@@ -130,7 +130,7 @@ update_work_data_bulk(
 # the value was lost (see managing-work-items.md § What to do with each).
 
 # 6. Finalize with the values step 4 returned
-submit_work("work-789", event_name=r["eventName"], step_name=r["stepName"],
+submit_work("work-789", event_name=r["eventName"], action_set_name=r["actionSetName"],
             invitation=r.get("invitation"))
 ```
 
@@ -140,7 +140,7 @@ submit_work("work-789", event_name=r["eventName"], step_name=r["stepName"],
 2. **Forgetting to call `submit_work`**: the asset stays in draft forever.
 3. **Confusing `entityId` with `workId`**: `entityId` is the permanent asset ID; `workId` is the temporary draft work item.
 4. **Missing `$.displayName`**: UI shows assets by `$.displayName`. If you only set domain fields (like `legalEntityName`), the list view shows a blank name.
-5. **Guessing the submit `event_name`**: `"Submit"` is a display label, not an event name. Pass the `stepName` and `eventName` that `create_asset` / `edit_asset` returned.
+5. **Guessing the submit `event_name`**: `"Submit"` is a display label, not an event name. Pass the `actionSetName` (as `action_set_name`) and `eventName` that `create_asset` / `edit_asset` returned.
 6. **Dropping the returned `invitation`**: pass it verbatim to `submit_work`; without it the submit may not finalize and the asset stays in Draft.
 7. **Passing a `section_name` that matches no task**: `update_work_data_bulk` reports `section_not_found` with the real task names under `tasks`; `update_work_data` surfaces it as a backend error. Asset type flows typically have a single task.
 8. **Writing fields one at a time**: a 20-field asset costs 20 sequential `update_work_data` calls that cannot run in parallel. Send one `update_work_data_bulk` call instead.

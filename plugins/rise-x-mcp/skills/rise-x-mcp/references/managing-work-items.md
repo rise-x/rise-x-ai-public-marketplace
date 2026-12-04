@@ -111,18 +111,21 @@ stored value really is empty, and a list must read back with the requested numbe
 - `section_name` is the task's internal `taskName`: slash form like `"UntitledTask/Generated-<guid>"`, or bare like `"Task_1"`. `get_flow_steps` projects `taskName` **out**, so fetch it with `get_flow_step`. A name matching no task fails as a backend error here; `update_work_data_bulk` catches the same mistake client-side.
 - Writing several fields this way costs one PATCH each, and they must run **sequentially**: parallel calls answer with `Cannot connect to host`. A drop mid-sequence leaves the work half-populated with no signal about which fields landed.
 
-### `submit_work(id, event_name, step_name, invitation=None)`
+### `submit_work(id, event_name, action_set_name, invitation=None)`
+
+- `action_set_name` is the action set that holds the event, not the step: a work on step `Step_1` submits through `ActionSet_1`. Take it from `actionSetName` in the `create_work` / `create_asset` / `edit_asset` / `submit_work` response, or from `actions[].stepName` in `get_work`. Read it, never build it: its form varies (`ActionSet_1`, `review/check/Actionset`).
+- If the tool's schema still shows `step_name` instead, the server predates this parameter: pass the same action set name as `step_name`, read from `actions[].stepName` in `get_work` (that server returns no `actionSetName`).
 
 Leave `invitation` as `None` unless you are deliberately supplying recipients, or passing the invitation a previous call returned. A non-null invitation stops the server deriving recipients from the flow config.
 
 ## Creating a New Work Item
 
 ```
-1. create_work(flow_id)                      # start workflow → get workId, stepName, eventName
-2. update_work_data_bulk(workId,             # fill in every field in ONE request
+1. create_work(flow_id)                           # start workflow → get workId, actionSetName, eventName
+2. update_work_data_bulk(workId,                  # fill in every field in ONE request
      {"$.task.field": "value",
       "$.task.other": 42}, section_name)
-3. submit_work(workId, eventName, stepName)  # advance to next step
+3. submit_work(workId, eventName, actionSetName)  # advance to next step
 ```
 
 Both writers require a `section_name`, but they differ in what they accept: `update_work_data_bulk` resolves either the internal name or the display label (so `taskDisplayName` from `get_flow_steps` is enough), while `update_work_data` needs the internal `taskName` (slash form like `UntitledTask/Generated-<guid>` on v3-style flows, or bare like `Task_1` on v4 native flows). To read `taskName`, call `get_flow_step(flow_id, step_id)` with the `id` field from `get_flow_steps` as `step_id`.
@@ -131,10 +134,10 @@ Both writers require a `section_name`, but they differ in what they accept: `upd
 
 ```
 1. search_works / list_work(flow_origin_id)  # find items (pass the ORIGIN id, not the published flow id)
-2. get_work(id)                              # inspect details, find stepName and actions
+2. get_work(id)                              # inspect details; actions[].stepName is the action set name
 3. update_work_data_bulk(id,                 # fill in every field in ONE request
      {"$.task.field": "value"}, section_name)
-4. submit_work(id, event_name, step_name)    # advance to next step
+4. submit_work(id, event_name, action_set_name)  # advance to next step
 ```
 
 ## Important Notes
@@ -144,5 +147,5 @@ Both writers require a `section_name`, but they differ in what they accept: `upd
 - Task-scoped fields follow `$.{taskCamelCase}.{fieldCamelCase}` — e.g.
   `"$.reviewTask.approved"`, `"$.details.description"`. Root-level fields are one segment
   (`"$.displayName"`), so the two-segment pattern is the common case, not the rule
-- `event_name` and `step_name` must match exactly what the flow expects — get them from the
-  `create_work`, `submit_work`, or `get_work` response
+- `event_name` and `action_set_name` must match exactly what the flow expects — get them from
+  the `create_work`, `submit_work`, or `get_work` response
