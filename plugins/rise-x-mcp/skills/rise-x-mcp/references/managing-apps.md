@@ -24,7 +24,9 @@ a release; a new bundle or version goes through `deploy_app`.
 **Home page:** a bundle of type `home` that Rise-X shows on Home once it is selected under
 **Ecosystem › Home page**. Deploy it the same way, with `app_type="home"` on the deploy that
 creates it, and omit `app_type` on later releases: naming the other type is refused. A plain
-`list_apps` lists apps only; `list_apps(app_type="home")` lists home pages.
+`list_apps` lists apps only; `list_apps(app_type="home")` lists home pages. Deleting a
+home page that is selected shows the default home page in its place. Redeploying under the
+same id restores it as a home page.
 
 ## Staging the bundle
 

@@ -1046,7 +1046,9 @@ running app.
    directory: `curl -X PUT --data-binary @<name>-bundle.zip '<uploadUrl>'`
    If the PUT can't reach the URL and there is no `upload_bundle` tool, stop
    and tell the user the bundle is ready at `<name>/<name>-bundle.zip` to
-   deploy from the Apps UI (see the fallback below).
+   deploy from the Apps UI (see the fallback below). A home page never takes
+   this path: stop and tell the user the MCP upload failed
+   (`references/home.md`).
 3. `deploy_app(upload_id, name, version, app_scope, app_id?, description?, icon?, feature_flags?, app_type?)` —
    `upload_id` is the `uploadId` from step 1 or the one `upload_bundle` returned;
    omit `app_id` for a brand-new app (a GUID is generated and returned); pass
@@ -1070,6 +1072,10 @@ The result carries the app `id` and the canonical manifest (`remoteUrl`,
 loads in the shell after.
 
 ### Fallback — deploy from the Apps UI (manual)
+
+A home page never takes this path: the Apps UI can't set a type, so the
+bundle would become an app for good. Stop and tell the user instead
+(`references/home.md`).
 
 If the MCP isn't connected or the user prefers manual, the deploy dialog
 lives on the **Apps page itself** (`/<environment>/apps`) → **New App** —

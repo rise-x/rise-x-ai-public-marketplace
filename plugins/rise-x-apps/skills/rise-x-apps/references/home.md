@@ -39,6 +39,9 @@ differences.
    `APP.md` as for an app.
 3. **Implement.** See [Write the page](#write-the-page).
 4. **Deploy.** See [Deploy a home page](#deploy-a-home-page).
+5. **Wrap up.** Run the steps in `references/build.md` §Wrap-up. In step 2,
+   compare with the approved design only: Diana doesn't read a home page, and
+   it has no app frame to set to 320 px.
 
 ## Write the page
 
@@ -80,7 +83,7 @@ default home page. The scene starts once the page renders `HomeProvider`.
   `seasonal={{ play: false }}`. It can't add a part.
 - Spread `seasonalSurface` on the element whose children are cards, so what
   falls settles on them. Spread `seasonalAnchor` on the element Diana's orb
-  rises from in `play`. The `Apps` and `AskBar` blocks have them already.
+  rises from in the `play` part. The `Apps` and `AskBar` blocks have them already.
 - The `Countdown` block shows the time to the theme's moment.
 
 Ask before turning parts off: the person can already turn the whole scene off
@@ -101,7 +104,6 @@ through the Rise-X MCP. The MCP is the only way to deploy a home page: the
 Apps UI can't set a type, so a bundle deployed there becomes an app for good.
 When the upload can't run, stop and tell the user; don't hand them the zip
 for the Apps UI.
-
 
 1. On the first deploy, call `deploy_app` with `app_type="home"`. Only the
    deploy that creates the app sets its type.
