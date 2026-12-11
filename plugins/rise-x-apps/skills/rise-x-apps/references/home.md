@@ -60,6 +60,9 @@ differences.
   bundle doesn't load in 30 seconds or throws while it renders.
 - Layout: one centred column. Rise-X scrolls the page and pads it for its top
   bar, so don't add a page scroller or a top padding for the bar.
+- Diana doesn't read a home page. Rise-X sends her an app's page only from
+  the Ask Diana panel beside an app, and Home has no such panel, so the page
+  text and `useDianaViewState` reach her from apps only.
 - In an ordinary app, `HomeProvider` throws `NOT_A_HOME_PAGE`. Don't import
   `@rise-x/apps-sdk/home` in an app.
 
