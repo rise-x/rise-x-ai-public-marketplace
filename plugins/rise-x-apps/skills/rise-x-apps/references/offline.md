@@ -872,10 +872,9 @@ those mechanics, the one that bites most often is the `dist/` zip — see `refer
 - Confirm the offline flags actually shipped: pass `feature_flags` on `deploy_app` and read the
   manifest back (`get_app` — the flags echo as `featureFlags`), and on every flow the app depends on,
   the flow-level flag plus quick submit (§2). Later releases inherit the stored flags when
-  `feature_flags` is omitted (the rise-x-mcp plugin's `references/managing-apps.md` documents it at the
-  `deploy_app` signature — only a passed dict replaces them); it is the FIRST deploy that
-  must carry the app flag. A deploy that misses one ships an app that looks normal
-  and silently is not offline-capable.
+  `feature_flags` is omitted (the `deploy_app` tool description documents it — only a passed
+  dict replaces them); it is the FIRST deploy that must carry the app flag. A deploy that
+  misses one ships an app that looks normal and silently is not offline-capable.
 - On an offline-enabled app, a version bump makes every offline user's downloaded copy `stale`; the
   card's update path (download the new version, then prefix-delete the old one) is one click, but a
   deploy is not invisible to someone who downloaded the previous version for offline use.
