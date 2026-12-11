@@ -53,8 +53,9 @@ differences.
   list when `error` is set.
 - Your own parts use the rest of the SDK as an app does: dependencies declared
   in `rise-x-app.json`, query hooks, connectors, and `@rise-x/apps-sdk/ui`. For
-  work assigned to the person, use `useWorkSearch` over the declared flows,
-  filtered on `assignedUsers.id` equal to `useShellUser().id`.
+  work assigned to the person, request `assignedUsers` in `useWorkSearch` over
+  the declared flows, and keep the rows whose `assignedUsers` include
+  `useShellUser().id`.
 - Keep the first render light. Rise-X shows the default home page when the
   bundle doesn't load in 30 seconds or throws while it renders.
 - Layout: one centred column. Rise-X scrolls the page and pads it for its top
@@ -68,7 +69,7 @@ In holiday seasons Rise-X runs a seasonal scene around the home page, as on the
 default home page. The scene starts once the page renders `HomeProvider`.
 
 - `useSeason()` returns the running theme, `{ id, parts, colours, moment }`, or
-  `null`.
+  `null` outside a season or when the person turned Holiday mode off.
 - While a theme runs, Rise-X sets `data-season` and the `--season-accent` and
   `--season-lights-<n>` CSS variables around the page. Give each variable a
   fallback, because they are unset the rest of the year.
@@ -76,7 +77,7 @@ default home page. The scene starts once the page renders `HomeProvider`.
   `seasonal={{ play: false }}`. It can't add a part.
 - Spread `seasonalSurface` on the element whose children are cards, so what
   falls settles on them. Spread `seasonalAnchor` on the element Diana's orb
-  rises from in play. The `Apps` and `AskBar` blocks have them already.
+  rises from in `play`. The `Apps` and `AskBar` blocks have them already.
 - The `Countdown` block shows the time to the theme's moment.
 
 Ask before turning parts off: the person can already turn the whole scene off
@@ -87,12 +88,17 @@ with Holiday mode.
 `pnpm start` runs the page under `createMockShell`. The blocks are plain
 stand-ins that show where each block goes, and `useHomeApps()` serves
 `fixtures.homeApps`. To preview a theme, pass `fixtures.season`. To see the
-real blocks and the scene, deploy to test and select the page for yourself.
+real blocks and the scene, ask the user whether to deploy it to test, then
+select it for yourself.
 
 ## Deploy a home page
 
 Build and zip it as in `references/build.md` §Build and deploy, then deploy
-through the Rise-X MCP:
+through the Rise-X MCP. The MCP is the only way to deploy a home page: the
+Apps UI can't set a type, so a bundle deployed there becomes an app for good.
+When the upload can't run, stop and tell the user; don't hand them the zip
+for the Apps UI.
+
 
 1. On the first deploy, call `deploy_app` with `app_type="home"`. Only the
    deploy that creates the app sets its type.
@@ -101,11 +107,12 @@ through the Rise-X MCP:
 3. To find the page's `id` and current version, call
    `list_apps(app_type="home")`. A plain `list_apps` lists apps only.
 4. Tell the user where to select it: **Ecosystem › Home page** in Rise-X
-   settings, under **For everyone** (owners) or **Just for you**.
+   settings, under **For everyone** (owners) or **Just for you**. These
+   settings don't appear in the default ecosystem.
 
-Deploying requires the environment-orchestrator role, as for an app. A
-Private home page shows only to the people who can open it; everyone else gets
-the default home page.
+Deploying requires the environment-orchestrator role, as for an app. A home
+page shows only to the people who can open it; everyone else gets the default
+home page.
 
 ## Don'ts
 
