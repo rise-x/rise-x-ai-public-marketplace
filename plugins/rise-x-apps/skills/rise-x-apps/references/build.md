@@ -1047,7 +1047,7 @@ running app.
    If the PUT can't reach the URL and there is no `upload_bundle` tool, stop
    and tell the user the bundle is ready at `<name>/<name>-bundle.zip` to
    deploy from the Apps UI (see the fallback below).
-3. `deploy_app(upload_id, name, version, app_scope, app_id?, description?, icon?, feature_flags?)` —
+3. `deploy_app(upload_id, name, version, app_scope, app_id?, description?, icon?, feature_flags?, app_type?)` —
    `upload_id` is the `uploadId` from step 1 or the one `upload_bundle` returned;
    omit `app_id` for a brand-new app (a GUID is generated and returned); pass
    the existing GUID to release a new version. `version` comes from the app's
@@ -1060,6 +1060,8 @@ running app.
    `feature_flags` is an optional `dict` of app feature flags, e.g.
    `{"isOfflineModeEnabled": true}` — what makes the shell offer "Make
    available offline" (see `references/offline.md`).
+   `app_type="home"` deploys a home page, on the first deploy only (see
+   `references/home.md`). Omit it for an app and on every later release.
 
 The result carries the app `id` and the canonical manifest (`remoteUrl`,
 `version`, `scope`, `deployedAt`, `sizeBytes`), plus `dependencyCount`, the

@@ -21,6 +21,11 @@ a release; a new bundle or version goes through `deploy_app`.
 
 **Retire an app:** `delete_app(app_id)`. Redeploying under the same id restores it.
 
+**Home page:** a bundle of type `home` that Rise-X shows on Home once it is selected under
+**Ecosystem › Home page**. Deploy it the same way, with `app_type="home"` on the deploy that
+creates it, and omit `app_type` on later releases: naming the other type is refused. A plain
+`list_apps` lists apps only; `list_apps(app_type="home")` lists home pages.
+
 ## Staging the bundle
 
 - When your runtime has an `upload_bundle` tool (a sandbox with no network access), it replaces
