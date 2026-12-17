@@ -101,6 +101,7 @@ even the drop case needs a `get_work` there.
 | 403 on edit or publish right after drafting | `SKILL.md` § Draft/Publish Lifecycle: use the draft id |
 | 403 "is in 'Deleted' mode", or a 200 write that never shows in the live flow | `references/managing-flows.md`, the stale-id trap after re-publish: re-resolve the id from the publish envelope, or from `search_flows` on `flowOriginId` |
 | 403 on `create_asset` | #7 |
+| `search_assets` misses an asset the user is sure exists, `get_asset` answers 403 for it, or a lightweight asset tool is refused | `references/managing-lightweight-assets.md`: it may be the other kind of asset |
 | Edits gone after `publish_flow` | #10 |
 | "Cannot connect to host" | #17 |
 | `add_components` errors after part of the batch landed | `references/layouts-and-components.md`, the partial-failure warning: check the layout, delete what landed, retry |

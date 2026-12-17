@@ -28,6 +28,7 @@ Flow (workflow template)
 - **Work Item** = running instance of a flow (a live transaction). Created with `create_work(flow_id)`, progresses through steps via `submit_work`. After each task, the platform automatically notifies the party responsible for the next task.
 - **Asset Type** (ThingType) = a **template** that defines the structure and fields for a category of entities. Think of it as a *class* or *schema*. Example: a "Vessel" asset type defines fields like IMO number, flag state, tonnage. Under the hood, an asset type is a Flow with `FlowResourceType = Entity`. Created with `create_flow(flow_resource_type="Entity")`, configured with flow/layout/component tools, then published.
 - **Asset** (Thing / entity instance) = a **record** created from an asset type. Think of it as an *instance* of the class. Example: "Pacific Explorer" is a Vessel asset with IMO 9876543. Created/edited via the 3-step workflow pattern (`create_asset` → `update_work_data_bulk` → `submit_work`).
+- **Lightweight Asset** = a record written directly, with no draft work item to fill and submit. It is a separate kind of asset with its own tools (`create_lightweight_asset`, `search_lightweight_assets`, …), addressed by its type's flow **name** and a GUID you choose. Neither kind's tools find the other's assets. See `references/managing-lightweight-assets.md`.
 - **Activities** = workflow automations that run when an action fires (e.g. `StartWork`, `StartCrossEcosystemWork`, `PublishData`, `SendEmail`). They hang off an **action**, configured with `manage_activity` (add/update/delete); discover types + schemas via `get_schema("activities")`. See `references/actions-and-statuses.md` § Activities.
 
 ## Multi-Party Workflow Design (Summary)
@@ -172,6 +173,7 @@ warning. Canonical names you'll use most: `input-text`, `input-select`,
 | Build a new workflow or asset flow from scratch | `references/building-workflows.md` |
 | Create a new asset type or workflow from scratch | `references/managing-asset-types.md` |
 | Create, edit, list, or delete asset instances | `references/managing-assets.md` |
+| Create, change, search, import, or delete **lightweight** assets, or work out which kind of asset the user means | `references/managing-lightweight-assets.md` |
 | Create, get, submit, or update work items | `references/managing-work-items.md` |
 | Add/edit/remove UI form fields or layouts | `references/layouts-and-components.md` |
 | Configure how a work item / asset renders as a card on a board (`cardConfig` — title, subtitle, status pill, items, icon) | `references/card-layout.md` |
