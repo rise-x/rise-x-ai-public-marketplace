@@ -173,7 +173,7 @@ warning. Canonical names you'll use most: `input-text`, `input-select`,
 | Build a new workflow or asset flow from scratch | `references/building-workflows.md` |
 | Create a new asset type or workflow from scratch | `references/managing-asset-types.md` |
 | Create, edit, list, or delete asset instances | `references/managing-assets.md` |
-| Create, change, search, import, or delete **lightweight** assets, or work out which kind of asset the user means | `references/managing-lightweight-assets.md` |
+| Create, change, search, import, or delete **lightweight** assets or their files; list, set up, or change a lightweight asset type; move a standard asset type onto one; or work out which kind of asset the user means | `references/managing-lightweight-assets.md` |
 | Create, get, submit, or update work items | `references/managing-work-items.md` |
 | Add/edit/remove UI form fields or layouts | `references/layouts-and-components.md` |
 | Configure how a work item / asset renders as a card on a board (`cardConfig` — title, subtitle, status pill, items, icon) | `references/card-layout.md` |
