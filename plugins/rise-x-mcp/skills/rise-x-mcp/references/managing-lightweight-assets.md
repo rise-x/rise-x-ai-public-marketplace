@@ -17,7 +17,7 @@ Lightweight assets are off by default and turned on per ecosystem. No tool turns
 | **Read / search** | `get_asset`, `search_assets`, `list_assets` | `get_lightweight_asset`, `search_lightweight_assets` |
 | **Delete** | `delete_asset` | `delete_lightweight_asset` |
 
-A lightweight type is a flow too, but of a newer kind, kept apart from the standard flows: `search_flows` and the other flow tools never return or change it, and `list_lightweight_asset_types` never returns a standard type.
+A lightweight type is a flow too, but of a newer kind: `search_flows` and the other flow tools never return or change it.
 
 To decide which tools to use:
 
@@ -89,7 +89,7 @@ After an import, read `counts` and `failed` before you report success: `ok` is `
 
 ## Setting Up a Type
 
-**The ecosystem needs a short code first.** Each type's assets are stored under a name made from the ecosystem's short code and the type's name, so the code is set once and can never change. Check with the user before you set it, and ask them for the code: 2 to 8 lowercase letters or digits, starting with a letter, such as `acme`. Only an ecosystem orchestrator or owner may set it. Setting the code the ecosystem already has does nothing.
+**The ecosystem needs a short code first.** Each type's assets are stored under a name made from the ecosystem's short code and the type's name, so the code is set once and can never change. Check with the user before you set it, and ask them for the code: a short one in lowercase, such as `acme`. The tool description has the exact limits. Only an ecosystem orchestrator or owner may set it. Setting the code the ecosystem already has does nothing.
 
 ```
 set_ecosystem_short_code(short_code="acme")
@@ -107,7 +107,7 @@ create_lightweight_asset_type(
 # ids.flowId, version: 1
 ```
 
-- **The name is permanent.** It has at most 64 characters, and it can't differ from another flow's name only in spaces, hyphens or underscores.
+- **The name is permanent.** Its length is limited (see the tool description), and it can't differ from another flow's name only in spaces, hyphens or underscores.
 - **The tool adds what makes it an asset type.** When the definition has none, it adds the setting `type` `asset` and the `asset` feature with `editPolicy` `Direct`. Send that feature with `editPolicy` `WorkflowOnly` when only a workflow may change the assets.
 - **No field may be a `Secret`.** Its values would be stored and returned as plain text, so the create is refused.
 - `roles`, `groups` (`{groupId, roles}`) and `relatedFlows` (`{name, flowName, cardinality, roles}`) are optional parts of the definition.
@@ -178,5 +178,5 @@ Follow the envelope's `error.message` and `hint` first. What they don't say:
 | 404, asset not found | The id is wrong, **or** the bound user has no access to the asset. Both look the same, so check `whoami` first. If it is the account the user expects, tell them the asset was not found or they have no access to it, and that you can't tell which. Never say that it doesn't exist |
 | 409, already exists with other data | Another asset has this id. If you generated the id, use a new one. Use `conflict="replace"` only when the user wants the existing data gone |
 | 409, changed while the request was applied | Someone else saved first. Read the asset again, then repeat your change on the new data |
-| 409, the ecosystem has no short code | Ask the user for a code before you call `set_ecosystem_short_code`: it can never change |
+| 409, the ecosystem has no short code | Set the code first, as in "Setting Up a Type": ask the user for it |
 | 409, a type's version is not the one sent | Read the type again with `get_lightweight_asset_type` and check the change still makes sense on the new version before you send it |
