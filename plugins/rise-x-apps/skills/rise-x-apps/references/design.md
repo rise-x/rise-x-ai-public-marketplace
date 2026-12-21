@@ -121,7 +121,8 @@ SDK (`node_modules/@rise-x/apps-sdk/template/src/App.tsx`;
 `packages/apps-sdk/template/src/App.tsx` in the rise-x-app monorepo; in a
 scaffolded app it became `src/App.tsx`). It encodes the chrome contract — left rail from the
 Nav primitives on the page background, PageHeader + content screens, no user
-UI — and the mock follows the same composition.
+UI — and the mock follows the same composition. A home page doesn't: its mock
+is one centred column with no rail and no `AppFrame` (`references/home.md`).
 
 From **0.9.0** that composition is three primitives out of
 `@rise-x/apps-sdk/ui`, and the rest of this section names them. Note the split:
