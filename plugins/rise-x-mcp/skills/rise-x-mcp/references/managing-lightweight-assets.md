@@ -17,6 +17,8 @@ Lightweight assets are off by default and turned on per ecosystem. No tool turns
 | **Read / search** | `get_asset`, `search_assets`, `list_assets` | `get_lightweight_asset`, `search_lightweight_assets` |
 | **Delete** | `delete_asset` | `delete_lightweight_asset` |
 
+A lightweight type is a flow too, but of a newer kind, kept apart from the standard flows: `search_flows` and the other flow tools never return or change it, and `list_lightweight_asset_types` never returns a standard type.
+
 To decide which tools to use:
 
 1. If the user says "lightweight", or gives a type name that `list_lightweight_asset_types` returns, use the lightweight tools.
@@ -38,9 +40,17 @@ A wrong field name cannot slip through here: data that does not fit the type is 
 | Create one asset | `create_lightweight_asset` |
 | Change one field, or add or remove one list item | `update_lightweight_asset` |
 | Change several fields of one asset | `import_lightweight_assets` with one item and `conflict="merge"`: one version instead of one per field |
-| Create or change many assets | `import_lightweight_assets` |
+| Create or change many assets | `import_lightweight_assets` with `conflict="merge"` |
 
-`conflict="replace"` drops every field the item does not carry. Use it only when you hold the asset's complete data.
+For an asset that exists, `import_lightweight_assets` takes `conflict`:
+
+| `conflict` | What happens to the existing asset |
+|---|---|
+| `"merge"` (the default) | The fields the item carries change and the rest stay. An object merges, a list is replaced, and `null` removes the field |
+| `"replace"` | The item's data takes the place of all of it, so every field the item does not carry is dropped. Use it only when you hold the asset's complete data |
+| `"error"` | The item fails unless its data is the same |
+
+Pass `conflict` every time, even `"merge"`, so the call says what it does.
 
 ## Complete Example: Register Equipment
 
@@ -165,7 +175,7 @@ Follow the envelope's `error.message` and `hint` first. What they don't say:
 | 403 "Access Denied" from `get_asset`, with a hint about drafts | `get_asset` gives this for a lightweight asset's id. Ignore the hint and use `get_lightweight_asset` with the type's name |
 | 403, lightweight assets are not turned on | It applies to every lightweight tool in this ecosystem, so stop instead of trying the next one |
 | 403, changed by a workflow only | The type does not allow direct changes. Ask the user which workflow changes it |
-| 404, asset not found | The id is wrong, **or** the bound user has no access to the asset. Both look the same, so check `whoami` before you say that it doesn't exist |
+| 404, asset not found | The id is wrong, **or** the bound user has no access to the asset. Both look the same, so check `whoami` first. If it is the account the user expects, tell them the asset was not found or they have no access to it, and that you can't tell which. Never say that it doesn't exist |
 | 409, already exists with other data | Another asset has this id. If you generated the id, use a new one. Use `conflict="replace"` only when the user wants the existing data gone |
 | 409, changed while the request was applied | Someone else saved first. Read the asset again, then repeat your change on the new data |
 | 409, the ecosystem has no short code | Ask the user for a code before you call `set_ecosystem_short_code`: it can never change |
