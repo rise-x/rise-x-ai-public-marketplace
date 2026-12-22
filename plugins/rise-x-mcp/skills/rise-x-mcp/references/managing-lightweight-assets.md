@@ -89,11 +89,9 @@ After an import, read `counts` and `failed` before you report success: `ok` is `
 
 ## Setting Up a Type
 
-**The ecosystem needs a short code first.** Each type's assets are stored under a name made from the ecosystem's short code and the type's name, so the code is set once and can never change. Check with the user before you set it, and ask them for the code: a short one in lowercase, such as `acme`. The tool description has the exact limits. Only an ecosystem orchestrator or owner may set it. Setting the code the ecosystem already has does nothing.
+Only an ecosystem editor or owner may create a type.
 
 ```
-set_ecosystem_short_code(short_code="acme")
-
 create_lightweight_asset_type(
     flow_name="equipment",
     definition={
@@ -178,5 +176,5 @@ Follow the envelope's `error.message` and `hint` first. What they don't say:
 | 404, asset not found | The id is wrong, **or** the bound user has no access to the asset. Both look the same, so check `whoami` first. If it is the account the user expects, tell them the asset was not found or they have no access to it, and that you can't tell which. Never say that it doesn't exist |
 | 409, already exists with other data | Another asset has this id. If you generated the id, use a new one. Use `conflict="replace"` only when the user wants the existing data gone |
 | 409, changed while the request was applied | Someone else saved first. Read the asset again, then repeat your change on the new data |
-| 409, the ecosystem has no short code | Set the code first, as in "Setting Up a Type": ask the user for it |
+| 409, another ecosystem uses the collection the name maps to | Nothing was created. Ask the user for another name |
 | 409, a type's version is not the one sent | Read the type again with `get_lightweight_asset_type` and check the change still makes sense on the new version before you send it |
