@@ -15,7 +15,7 @@ Lightweight assets are off by default and turned on per ecosystem. No tool turns
 | **Asset id** | Returned by `create_asset` | A GUID you choose before the create |
 | **Create / edit** | `create_asset` or `edit_asset`, then `update_work_data_bulk`, then `submit_work` | `create_lightweight_asset`, `update_lightweight_asset`, `import_lightweight_assets` |
 | **Read / search** | `get_asset`, `search_assets`, `list_assets` | `get_lightweight_asset`, `search_lightweight_assets` |
-| **Delete** | `delete_asset` | `delete_lightweight_asset` |
+| **Delete** | `delete_asset`; the type with `delete_flow` | `delete_lightweight_asset`; the type with `delete_lightweight_asset_type` |
 
 A lightweight type is a flow too, but of a newer kind: `search_flows` and the other flow tools never return or change it.
 
@@ -159,10 +159,10 @@ A lightweight asset's files are kept on the asset itself, so `list_attachments` 
 Tell the user when they ask for one of these, instead of trying a standard tool in its place:
 
 - Turn lightweight assets on for an ecosystem.
-- Delete a lightweight asset type, share one, or bring back an earlier version of one. `create_flow` makes a standard type, not a lightweight one.
+- Share a lightweight asset type, or bring back an earlier version of one. `create_flow` makes a standard type, not a lightweight one.
 - Relate two assets, or share an asset. `get_lightweight_asset` does show an asset's `relationships`.
 - Open, commit, or roll back a transaction (a set of changes someone holds back until they commit it). `publish_lightweight_asset_type` opens and commits its own.
-- Bring back a deleted asset. Confirm a delete with the user first.
+- Bring back a deleted asset or asset type. Confirm a delete with the user first: `delete_lightweight_asset_type` deletes all the type's assets too, and no later type can take its name.
 
 ## When a Call Is Refused
 
