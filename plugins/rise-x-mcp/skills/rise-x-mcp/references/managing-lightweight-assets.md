@@ -2,7 +2,7 @@
 
 A **lightweight asset** is a record you write directly: one call creates it, one call changes it, and there is no draft work item to fill and submit. It suits registers and reference data. The assets in `references/managing-assets.md` are the standard kind, created and edited through the 3-step pattern. The two kinds are stored apart, and neither kind's tools find the other's assets.
 
-Lightweight assets are off by default and turned on per ecosystem. No tool turns them on.
+Lightweight assets are off by default and turned on per ecosystem.
 
 ## Which Kind Is It?
 
@@ -28,7 +28,7 @@ To decide which tools to use:
 ## Before the First Write
 
 - **Get the type's name.** `list_lightweight_asset_types` lists the types you can read, each with its `name`. A display name or an id does not work in its place.
-- **Learn the fields.** `get_lightweight_asset_type(flow_name)` returns `model.fields`: each field's `path`, `type` and whether it is `required`. `get_asset_type_properties` and `get_flow_data_schema` cover standard types and flows only.
+- **Learn the fields.** `get_lightweight_asset_type(flow_name)` returns `model.fields`: each field's `path`, `type` and whether it is `required`.
 - **Choose the id once.** Generate a GUID, keep it, and send the same one if you have to repeat the call. A new GUID on a retry creates a second asset.
 
 A wrong field name cannot slip through here: data that does not fit the type is refused, with a message that names the field. Pitfall #67 in `references/common-pitfalls.md` does not apply.
@@ -89,7 +89,7 @@ After an import, read `counts` and `failed` before you report success: `ok` is `
 
 ## Setting Up a Type
 
-Only an ecosystem editor or owner may create a type.
+The tool description says who may create a type, which parts of the definition are optional, and what the tool adds or refuses.
 
 ```
 create_lightweight_asset_type(
@@ -106,11 +106,11 @@ create_lightweight_asset_type(
 ```
 
 - **The name is permanent.** Its length is limited (see the tool description), and it can't differ from another flow's name only in spaces, hyphens or underscores.
-- **The tool adds what makes it an asset type.** When the definition has none, it adds the setting `type` `asset` and the `asset` feature with `editPolicy` `Direct`. Send that feature with `editPolicy` `WorkflowOnly` when only a workflow may change the assets.
-- **No field may be a `Secret`.** Its values would be stored and returned as plain text, so the create is refused.
-- `roles`, `groups` (`{groupId, roles}`) and `relatedFlows` (`{name, flowName, cardinality, roles}`) are optional parts of the definition.
+- **Workflow-only assets.** Send the `asset` feature with `editPolicy` `WorkflowOnly` when only a workflow may change the assets.
 
-**Changing a type.** Both tools take the type's current `version` from `get_lightweight_asset_type` and a list of operations, applied all or none:
+## Changing a Type
+
+Both tools take the type's current `version` from `get_lightweight_asset_type` and a list of operations, applied all or none:
 
 ```
 publish_lightweight_asset_type(
@@ -126,17 +126,21 @@ publish_lightweight_asset_type(
 
 | Tool | What it does |
 |---|---|
-| `publish_lightweight_asset_type` | Keeps the current version in the type's history and publishes the change as the next one. If the change is refused, nothing is published |
+| `publish_lightweight_asset_type` | Keeps the current version in the type's history and publishes the change as the next one |
 | `update_lightweight_asset_type` | Changes the current version in place. The old definition is not kept |
 
-Prefer `publish_lightweight_asset_type` for a type that already has assets. An operation's `id` is the entry it changes: a field's `path`, a role's `id`, a group's `groupId`, or a setting's or feature's `name`. `merge` removes a member you send as `null`.
+Prefer `publish_lightweight_asset_type` for a type that already has assets. What an operation's `id` and `merge` mean is in `update_lightweight_asset_type`'s description.
 
 ## Moving a Standard Type
 
-`move_asset_type_to_lightweight` copies a standard asset type and its assets onto a lightweight type. It needs the standard type's `flowOriginId` and a name for the new type. Only an ecosystem orchestrator may run it.
+`move_asset_type_to_lightweight` copies a standard asset type and its assets onto a lightweight type. What it takes and who may run it are in the tool description.
 
 1. **Check first.** The tool runs check-only unless you pass `check_only=false`, and a check writes nothing. Show the user what the report says:
-   - `plan.refusals`: why the type can't move. A type with more than one step with a form, with data hidden from some readers, or used by a live workflow or one with work still running can't move.
+   - `plan.refusals`: why the type can't move. A type can't move when:
+     - more than one of its steps has a form;
+     - some of its data is hidden from some readers;
+     - a live workflow uses it;
+     - a workflow with work still running uses it.
    - `plan.passwordFields`: fields entered as passwords, which move as plain text.
    - `plan.workflows`, `plan.assetTypes`, `plan.apps`: what uses the standard type. They keep using it and never see the copies.
    - `losesEditing`: who becomes a Viewer. Owners stay Owners; every other user, company or group an asset grants becomes a Viewer.
@@ -151,18 +155,22 @@ Running it again is safe: it uses the type the first run made and copies only th
 A lightweight asset's files are kept on the asset itself, so `list_attachments` never shows them.
 
 - **Upload:** `request_attachment_upload` with `target="lightweight_asset"`, the type's `flow_name` and the asset's id as `target_id`, then `upload_attachment`.
-- **Read:** `list_lightweight_asset_attachments`, then `get_lightweight_asset_attachment`, which returns the file in its answer. A large file is refused, not cut.
+- **Read:** `list_lightweight_asset_attachments`, then `get_lightweight_asset_attachment`, which returns the file in its answer. Its size limit is in the tool description.
 - **Remove:** `delete_lightweight_asset_attachment`, which saves a new version of the asset.
+
+## Deleting
+
+Confirm every delete with the user first. `delete_lightweight_asset_type` deletes all the type's assets too, and no later type can take its name.
 
 ## What the Tools Cannot Do
 
 Tell the user when they ask for one of these, instead of trying a standard tool in its place:
 
 - Turn lightweight assets on for an ecosystem.
-- Share a lightweight asset type, or bring back an earlier version of one. `create_flow` makes a standard type, not a lightweight one.
+- Share a lightweight asset type, or bring back an earlier version of one.
 - Relate two assets, or share an asset. `get_lightweight_asset` does show an asset's `relationships`.
-- Open, commit, or roll back a transaction (a set of changes someone holds back until they commit it). `publish_lightweight_asset_type` opens and commits its own.
-- Bring back a deleted asset or asset type. Confirm a delete with the user first: `delete_lightweight_asset_type` deletes all the type's assets too, and no later type can take its name.
+- Open, commit, or roll back a transaction (a set of changes someone holds back until they commit it).
+- Bring back a deleted asset or asset type.
 
 ## When a Call Is Refused
 
