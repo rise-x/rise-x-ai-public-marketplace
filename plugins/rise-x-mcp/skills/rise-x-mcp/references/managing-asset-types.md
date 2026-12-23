@@ -1,5 +1,7 @@
 # Managing Asset Types (and Creating Flows)
 
+> **Standard asset types only.** A lightweight asset type has no steps or layout, and its assets are written directly. It is created with `create_lightweight_asset_type`, and none of the tools below change it. See `references/managing-lightweight-assets.md`.
+
 ## Asset Type vs Asset — Key Distinction
 
 | | Asset Type (ThingType) | Asset (Thing / Entity Instance) |
