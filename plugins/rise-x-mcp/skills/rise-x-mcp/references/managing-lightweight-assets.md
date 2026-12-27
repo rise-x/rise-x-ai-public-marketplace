@@ -42,15 +42,10 @@ A wrong field name cannot slip through here: data that does not fit the type is 
 | Change several fields of one asset | `import_lightweight_assets` with one item and `conflict="merge"`: one version instead of one per field |
 | Create or change many assets | `import_lightweight_assets` with `conflict="merge"` |
 
-For an asset that exists, `import_lightweight_assets` takes `conflict`:
+For an asset that exists, `import_lightweight_assets` takes `conflict`: `"merge"`, `"replace"` or `"error"`. The tool description says what each does.
 
-| `conflict` | What happens to the existing asset |
-|---|---|
-| `"merge"` (the default) | The fields the item carries change and the rest stay. An object merges, a list is replaced, and `null` removes the field |
-| `"replace"` | The item's data takes the place of all of it, so every field the item does not carry is dropped. Use it only when you hold the asset's complete data |
-| `"error"` | The item fails unless its data is the same |
-
-Pass `conflict` every time, even `"merge"`, so the call says what it does.
+- Pass it every time, even the default `"merge"`, so the call says what it does.
+- Use `"replace"` only when you hold the asset's complete data: a field the item does not carry is dropped.
 
 ## Complete Example: Register Equipment
 
@@ -85,7 +80,7 @@ import_lightweight_assets(
 # counts: {requested: 1, updated: 1}
 ```
 
-After an import, read `counts` and `failed` before you report success: `ok` is `true` even when some of the items failed. Fix the failed items and send only those again, with the same ids.
+Some items of an import can fail while the others are saved (see the tool description). Fix the failed ones before you report success, and send only those again, with the same ids.
 
 ## Setting Up a Type
 
@@ -146,10 +141,10 @@ Prefer `publish_lightweight_asset_type` for a type that already has assets. What
    - `losesEditing`: who becomes a Viewer. Owners stay Owners; every other user, company or group an asset grants becomes a Viewer.
    - `dataNotMoved`: data left out, by path, such as a value of another type than its field.
 2. **Move only when the user agrees.** The real run creates the lightweight type from the standard type's fields, with no field required; the form's layout does not move. Each asset is copied under its own id, with its company, creator, created date and files.
-3. **Check that the standard type is gone.** `typeDeleted` says whether it was deleted. It is kept when an asset was not moved or other ecosystems share it, and `typeKeptReason` says which. Run the move again to finish.
+3. **Check that the standard type is gone.** `typeDeleted` says whether it was deleted. It is kept when an asset was not moved or other ecosystems share it, and `typeKeptReason` says which. While it is kept:
+   - Tell the user that both types now exist and which one their apps read.
+   - Run the move again to finish. That is safe: it uses the type the first run made and copies only the assets it has not copied before, so an asset deleted from the lightweight type stays deleted.
 4. **Read the warnings.** Assets that failed and files that weren't copied come back as warnings, listed in `failed` and `filesNotCopied`.
-
-While the standard type is kept, running it again is safe: it uses the type the first run made and copies only the assets it has not copied before, so an asset deleted from the lightweight type stays deleted. If the standard type is kept, tell the user that both now exist and which one their apps read.
 
 ## Files
 
