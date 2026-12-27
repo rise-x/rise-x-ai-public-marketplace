@@ -133,7 +133,7 @@ Prefer `publish_lightweight_asset_type` for a type that already has assets. What
 
 ## Moving a Standard Type
 
-`move_asset_type_to_lightweight` copies a standard asset type and its assets onto a lightweight type. What it takes and who may run it are in the tool description.
+`move_asset_type_to_lightweight` copies a standard asset type and its assets onto a lightweight type, then deletes the standard type. What it takes and who may run it are in the tool description.
 
 1. **Check first.** The tool runs check-only unless you pass `check_only=false`, and a check writes nothing. Show the user what the report says:
    - `plan.refusals`: why the type can't move. A type can't move when:
@@ -142,13 +142,14 @@ Prefer `publish_lightweight_asset_type` for a type that already has assets. What
      - a live workflow uses it;
      - a workflow with work still running uses it.
    - `plan.passwordFields`: fields entered as passwords, which move as plain text.
-   - `plan.workflows`, `plan.assetTypes`, `plan.apps`: what uses the standard type. They keep using it and never see the copies.
+   - `plan.workflows`, `plan.assetTypes`, `plan.apps`: what uses the standard type. The asset types and apps lose it once it is deleted, and never see the copies.
    - `losesEditing`: who becomes a Viewer. Owners stay Owners; every other user, company or group an asset grants becomes a Viewer.
    - `dataNotMoved`: data left out, by path, such as a value of another type than its field.
 2. **Move only when the user agrees.** The real run creates the lightweight type from the standard type's fields, with no field required; the form's layout does not move. Each asset is copied under its own id, with its company, creator, created date and files.
-3. **Read the warnings.** Assets that failed and files that weren't copied come back as warnings, listed in `failed` and `filesNotCopied`.
+3. **Check that the standard type is gone.** `typeDeleted` says whether it was deleted. It is kept when an asset was not moved or other ecosystems share it, and `typeKeptReason` says which. Run the move again to finish.
+4. **Read the warnings.** Assets that failed and files that weren't copied come back as warnings, listed in `failed` and `filesNotCopied`.
 
-Running it again is safe: it uses the type the first run made and copies only the assets it has not copied before, so an asset deleted from the lightweight type stays deleted. The standard type and its assets stay as they were, so tell the user that both now exist and which one their apps read.
+While the standard type is kept, running it again is safe: it uses the type the first run made and copies only the assets it has not copied before, so an asset deleted from the lightweight type stays deleted. If the standard type is kept, tell the user that both now exist and which one their apps read.
 
 ## Files
 
