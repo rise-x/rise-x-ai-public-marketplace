@@ -1,6 +1,8 @@
 # Managing Assets (Instances)
 
 > **Asset Type vs Asset:** An **asset type** is a template/schema (e.g. "Vessel") — created with `create_flow(flow_resource_type="Entity")` and managed with flow tools. An **asset** is a record/instance (e.g. "Pacific Explorer") — created with `create_asset` and managed with asset + work tools. For creating or modifying asset types, see `references/managing-asset-types.md`.
+>
+> **Standard assets only.** Lightweight assets are a separate kind with their own tools, and none of the tools below find them. See `references/managing-lightweight-assets.md`.
 
 ## What is an Asset?
 
